@@ -1,6 +1,8 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#A51F24">
@@ -11,15 +13,29 @@
 
 <style>
 
+:root {
+  --vermelho: #A51F24;
+  --verde: #215B38;
+  --dourado: #E8BD63;
+  --creme: #FFF5DF;
+}
+
 * {
   box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 body {
   margin: 0;
   font-family: Arial, sans-serif;
-  background: #FFF5DF;
+  background: var(--creme);
   color: #26352D;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
 body::before {
@@ -34,8 +50,8 @@ header {
   background: rgba(165,31,36,0.85);
   color: white;
   text-align: center;
-  padding: 30px 15px;
-  border-bottom: 5px solid #E8BD63;
+  padding: 25px 15px;
+  border-bottom: 5px solid var(--dourado);
 }
 
 header h1 {
@@ -52,31 +68,38 @@ header p {
 }
 
 .subtitulo {
-  color: #E8BD63;
+  color: var(--dourado);
   font-weight: bold;
 }
 
 main {
-  max-width: 480px;
-  margin: 40px auto;
+  width: 100%;
+  max-width: 850px;
+  margin: 25px auto;
   padding: 15px;
+  flex: 1;
 }
 
 .card {
   background: rgba(255,255,255,0.92);
   border-radius: 18px;
-  border-top: 5px solid #E8BD63;
-  padding: 30px 20px;
+  border-top: 5px solid var(--dourado);
+  padding: 25px 20px;
   text-align: center;
   box-shadow: 0 5px 20px #00000025;
+}
+
+#telaLogin {
+  max-width: 480px;
+  margin: auto;
 }
 
 .cadeado {
   font-size: 55px;
 }
 
-h2 {
-  color: #215B38;
+h2, h3 {
+  color: var(--verde);
 }
 
 p {
@@ -92,7 +115,7 @@ p {
 #mensagem {
   font-size: 14px;
   font-weight: bold;
-  color: #215B38;
+  color: var(--verde);
   overflow-wrap: anywhere;
 }
 
@@ -103,21 +126,159 @@ p {
 
 .voltar {
   display: block;
-  margin-top: 25px;
+  margin-top: 20px;
   padding: 14px;
-  background: #215B38;
+  background: var(--verde);
   color: white;
   border-radius: 9px;
   text-decoration: none;
   font-weight: bold;
 }
 
+/* IDENTIFICAÇÃO DO USUÁRIO */
+
+.usuario {
+  background: rgba(33,91,56,0.95);
+  color: white;
+  border-radius: 15px;
+  padding: 20px;
+  margin-bottom: 20px;
+  border-bottom: 4px solid var(--dourado);
+  box-shadow: 0 5px 15px #00000025;
+}
+
+.usuario h2 {
+  color: white;
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
+}
+
+.usuario p {
+  margin: 5px 0;
+}
+
+.perfil {
+  display: inline-block;
+  background: var(--dourado);
+  color: #26352D;
+  border-radius: 20px;
+  padding: 7px 15px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+/* MENU ADMINISTRATIVO */
+
+.grupo {
+  background: rgba(255,255,255,0.92);
+  padding: 18px;
+  border-radius: 15px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 15px #00000020;
+  border-top: 4px solid var(--dourado);
+}
+
+.grupo h3 {
+  margin: 0 0 18px;
+  font-size: 18px;
+}
+
+.menu {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 12px;
+}
+
+.botaoMenu {
+  width: 100%;
+  min-height: 115px;
+  background: #FFFFFF;
+  color: var(--verde);
+  border: 1px solid #D5E1D8;
+  border-radius: 12px;
+  padding: 15px 8px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: bold;
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: 0.2s;
+}
+
+.botaoMenu:hover {
+  background: #E8F3EB;
+  border-color: var(--verde);
+}
+
+.botaoMenu:active {
+  transform: scale(0.97);
+}
+
+.botaoMenu:focus-visible {
+  outline: 3px solid var(--dourado);
+}
+
+.iconeMenu {
+  font-size: 32px;
+}
+
+.botaoCancelar {
+  color: var(--vermelho);
+  border-color: #E5C5C5;
+}
+
+/* ÁREA DOS FORMULÁRIOS */
+
+#telaModulo {
+  margin-bottom: 20px;
+}
+
+#iconeModulo {
+  font-size: 45px;
+}
+
+.botaoPadrao {
+  width: 100%;
+  border: 0;
+  border-radius: 9px;
+  background: var(--verde);
+  color: white;
+  padding: 14px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.botaoSair {
+  width: 100%;
+  background: var(--vermelho);
+  color: white;
+  padding: 15px;
+  border: 0;
+  border-radius: 10px;
+  font-weight: bold;
+  font-size: 15px;
+  cursor: pointer;
+}
+
 footer {
-  background: #215B38;
+  background: var(--verde);
   color: white;
   text-align: center;
   padding: 20px;
   font-size: 13px;
+}
+
+@media (min-width: 650px) {
+
+  .menu {
+    grid-template-columns: repeat(3, minmax(0,1fr));
+  }
+
 }
 
 </style>
@@ -141,7 +302,9 @@ footer {
 
 <main>
 
-  <div class="card">
+  <!-- TELA DE LOGIN -->
+
+  <section id="telaLogin" class="card">
 
     <div class="cadeado">🔐</div>
 
@@ -167,7 +330,249 @@ footer {
       ← Voltar ao site da campanha
     </a>
 
-  </div>
+  </section>
+
+  <!-- PAINEL ADMINISTRATIVO -->
+
+  <section id="telaPainel" hidden>
+
+    <div class="usuario">
+
+      <h2 id="nomeUsuario"></h2>
+
+      <p>Bem-vindo à central administrativa!</p>
+
+      <span id="perfilUsuario" class="perfil"></span>
+
+    </div>
+
+    <div id="telaMenu">
+
+      <!-- MENU COMUM AOS DOIS PERFIS -->
+
+      <div class="grupo">
+
+        <h3>🎁 Arrecadação</h3>
+
+        <div class="menu">
+
+          <button class="botaoMenu"
+            onclick="abrirModulo('dinheiro')">
+
+            <span class="iconeMenu">💵</span>
+            Receber dinheiro
+
+          </button>
+
+          <button class="botaoMenu"
+            data-admin
+            onclick="abrirModulo('pix')">
+
+            <span class="iconeMenu">📲</span>
+            Registrar Pix
+
+          </button>
+
+          <button class="botaoMenu"
+            onclick="abrirModulo('doces')">
+
+            <span class="iconeMenu">🍬</span>
+            Receber doces
+
+          </button>
+
+          <button class="botaoMenu"
+            data-admin
+            onclick="abrirModulo('pendentes')">
+
+            <span class="iconeMenu">📋</span>
+            Confirmar recebimentos
+
+          </button>
+
+          <button class="botaoMenu"
+            onclick="abrirModulo('meusRegistros')">
+
+            <span class="iconeMenu">📝</span>
+            Meus registros
+
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- MENU FINANCEIRO -->
+
+      <div class="grupo" data-admin>
+
+        <h3>💰 Financeiro</h3>
+
+        <div class="menu">
+
+          <button class="botaoMenu"
+            onclick="abrirModulo('financeiro')">
+
+            <span class="iconeMenu">📊</span>
+            Resumo financeiro
+
+          </button>
+
+          <button class="botaoMenu"
+            onclick="abrirModulo('despesas')">
+
+            <span class="iconeMenu">🧾</span>
+            Registrar despesas
+
+          </button>
+
+          <button class="botaoMenu"
+            onclick="abrirModulo('rendimentos')">
+
+            <span class="iconeMenu">🪙</span>
+            Registrar rendimentos
+
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- ESTOQUE E KITS -->
+
+      <div class="grupo" data-admin>
+
+        <h3>📦 Estoque e preparação</h3>
+
+        <div class="menu">
+
+          <button class="botaoMenu"
+            onclick="abrirModulo('compras')">
+
+            <span class="iconeMenu">🛒</span>
+            Doces comprados
+
+          </button>
+
+          <button class="botaoMenu"
+            onclick="abrirModulo('estoque')">
+
+            <span class="iconeMenu">📦</span>
+            Consultar estoque
+
+          </button>
+
+          <button class="botaoMenu"
+            onclick="abrirModulo('kits')">
+
+            <span class="iconeMenu">🎁</span>
+            Atualizar kits
+
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- MURAL DE FOTOS -->
+
+      <div class="grupo">
+
+        <h3>📸 Mural da campanha</h3>
+
+        <div class="menu">
+
+          <button class="botaoMenu"
+            onclick="abrirModulo('publicarFoto')">
+
+            <span class="iconeMenu">📷</span>
+            Publicar fotos
+
+          </button>
+
+          <button class="botaoMenu"
+            data-admin
+            onclick="abrirModulo('gerenciarFotos')">
+
+            <span class="iconeMenu">🖼️</span>
+            Gerenciar publicações
+
+          </button>
+
+          <button class="botaoMenu"
+            onclick="window.open('index.html','_blank','noopener')">
+
+            <span class="iconeMenu">🌐</span>
+            Ver site público
+
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- CONTROLE ADMINISTRATIVO -->
+
+      <div class="grupo" data-admin>
+
+        <h3>⚙️ Controle administrativo</h3>
+
+        <div class="menu">
+
+          <button class="botaoMenu botaoCancelar"
+            onclick="abrirModulo('cancelamentos')">
+
+            <span class="iconeMenu">❌</span>
+            Consultar e cancelar registros
+
+          </button>
+
+          <button class="botaoMenu"
+            onclick="abrirModulo('auditoria')">
+
+            <span class="iconeMenu">📑</span>
+            Histórico de atividades
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ÁREA DE EXIBIÇÃO DOS MÓDULOS -->
+
+    <section id="telaModulo" class="card" hidden>
+
+      <div id="iconeModulo"></div>
+
+      <h2 id="tituloModulo"></h2>
+
+      <div id="conteudoModulo">
+
+        <p>
+          Módulo em preparação.
+        </p>
+
+      </div>
+
+      <button class="botaoPadrao"
+        onclick="voltarMenu()">
+
+        ← Voltar ao menu
+
+      </button>
+
+    </section>
+
+    <button class="botaoSair" onclick="sair()">
+
+      🚪 Sair da conta
+
+    </button>
+
+  </section>
 
 </main>
 
@@ -183,13 +588,155 @@ footer {
 
 const CLIENTE_GOOGLE =
   '327140529520-lqfhq1j5arlb876igvqp55f27hlsubu7.apps.googleusercontent.com';
- 
+
 const API_ADMIN =
   'https://script.google.com/macros/s/AKfycbyf_HUxWLY-5eWfWaNnaYyYhl2TgKMEOSvb_dJmCSo1uLgHLnF5nhlty7SuYY5OPOVL/exec';
+
+// SESSÃO TEMPORÁRIA EM MEMÓRIA
+
+let tokenSessao = null;
+
+let usuarioAtual = null;
+
+let autenticando = false;
+
+// CONFIGURAÇÃO DOS MÓDULOS
+
+const MODULOS = {
+
+  dinheiro: {
+    titulo: 'Receber dinheiro',
+    icone: '💵',
+    admin: false
+  },
+
+  pix: {
+    titulo: 'Registrar Pix',
+    icone: '📲',
+    admin: true
+  },
+
+  doces: {
+    titulo: 'Receber doces',
+    icone: '🍬',
+    admin: false
+  },
+
+  pendentes: {
+    titulo: 'Confirmar recebimentos',
+    icone: '📋',
+    admin: true
+  },
+
+  meusRegistros: {
+    titulo: 'Meus registros',
+    icone: '📝',
+    admin: false
+  },
+
+  financeiro: {
+    titulo: 'Resumo financeiro',
+    icone: '📊',
+    admin: true
+  },
+
+  despesas: {
+    titulo: 'Registrar despesas',
+    icone: '🧾',
+    admin: true
+  },
+
+  rendimentos: {
+    titulo: 'Registrar rendimentos',
+    icone: '🪙',
+    admin: true
+  },
+
+  compras: {
+    titulo: 'Doces comprados',
+    icone: '🛒',
+    admin: true
+  },
+
+  estoque: {
+    titulo: 'Consultar estoque',
+    icone: '📦',
+    admin: true
+  },
+
+  kits: {
+    titulo: 'Atualizar kits',
+    icone: '🎁',
+    admin: true
+  },
+
+  publicarFoto: {
+    titulo: 'Publicar fotos',
+    icone: '📷',
+    admin: false
+  },
+
+  gerenciarFotos: {
+    titulo: 'Gerenciar publicações',
+    icone: '🖼️',
+    admin: true
+  },
+
+  cancelamentos: {
+    titulo: 'Consultar e cancelar registros',
+    icone: '❌',
+    admin: true
+  },
+
+  auditoria: {
+    titulo: 'Histórico de atividades',
+    icone: '📑',
+    admin: true
+  }
+
+};
+
+// COMUNICAÇÃO COM O SERVIDOR
+
+async function chamarAPI(acao, dados = {}, token = tokenSessao) {
+
+  const requisicao = await fetch(API_ADMIN, {
+
+    method: 'POST',
+
+    headers: {
+      'Content-Type': 'text/plain;charset=UTF-8'
+    },
+
+    body: JSON.stringify({
+      acao: acao,
+      token: token,
+      dados: dados
+    }),
+
+    redirect: 'follow'
+
+  });
+
+  if (!requisicao.ok) {
+
+    throw new Error('Falha na comunicação.');
+
+  }
+
+  return await requisicao.json();
+
+}
+
+// AUTENTICAÇÃO GOOGLE
 
 async function receberCredencial(resposta) {
 
   const mensagem = document.getElementById('mensagem');
+
+  if (autenticando || usuarioAtual) {
+    return;
+  }
 
   if (!resposta || !resposta.credential) {
 
@@ -202,6 +749,8 @@ async function receberCredencial(resposta) {
 
   }
 
+  autenticando = true;
+
   mensagem.style.color = '#215B38';
 
   mensagem.textContent =
@@ -209,30 +758,20 @@ async function receberCredencial(resposta) {
 
   try {
 
-    const requisicao = await fetch(API_ADMIN, {
+    const resultado = await chamarAPI(
+      'autenticar',
+      {},
+      resposta.credential
+    );
 
-      method: 'POST',
+    if (
+      !resultado.sucesso ||
+      !['Administrador','Organizador'].includes(resultado.perfil)
+    ) {
 
-      headers: {
-        'Content-Type': 'text/plain;charset=UTF-8'
-      },
+      tokenSessao = null;
 
-      body: JSON.stringify({
-        acao: 'autenticar',
-        token: resposta.credential
-      }),
-
-      redirect: 'follow'
-
-    });
-
-    if (!requisicao.ok) {
-      throw new Error('Falha na comunicação.');
-    }
-
-    const resultado = await requisicao.json();
-
-    if (!resultado.sucesso) {
+      usuarioAtual = null;
 
       mensagem.style.color = '#A51F24';
 
@@ -243,24 +782,149 @@ async function receberCredencial(resposta) {
 
     }
 
-    mensagem.style.color = '#215B38';
+    tokenSessao = resposta.credential;
 
-    mensagem.textContent =
-      'Acesso autorizado! Bem-vindo, ' +
-      resultado.nome +
-      '. Perfil: ' +
-      resultado.perfil;
+    usuarioAtual = {
+      nome: resultado.nome,
+      perfil: resultado.perfil
+    };
+
+    exibirPainel();
 
   } catch (erro) {
+
+    tokenSessao = null;
+
+    usuarioAtual = null;
 
     mensagem.style.color = '#A51F24';
 
     mensagem.textContent =
       'Não foi possível comunicar com o servidor. Tente novamente.';
 
+  } finally {
+
+    autenticando = false;
+
   }
 
 }
+
+// EXIBIÇÃO DO PAINEL
+
+function exibirPainel() {
+
+  if (!usuarioAtual || !tokenSessao) {
+    return;
+  }
+
+  document.getElementById('nomeUsuario').textContent =
+    'Olá, ' + usuarioAtual.nome + '!';
+
+  document.getElementById('perfilUsuario').textContent =
+    usuarioAtual.perfil;
+
+  const administrador =
+    usuarioAtual.perfil === 'Administrador';
+
+  document.querySelectorAll('[data-admin]')
+    .forEach(function(elemento) {
+
+      elemento.hidden = !administrador;
+
+    });
+
+  document.getElementById('telaLogin').hidden = true;
+
+  document.getElementById('telaPainel').hidden = false;
+
+  voltarMenu();
+
+}
+
+// ABRIR MÓDULO
+
+function abrirModulo(modulo) {
+
+  if (!usuarioAtual || !tokenSessao) {
+    return;
+  }
+
+  if (!Object.prototype.hasOwnProperty.call(MODULOS, modulo)) {
+    return;
+  }
+
+  const configuracao = MODULOS[modulo];
+
+  if (
+    configuracao.admin &&
+    usuarioAtual.perfil !== 'Administrador'
+  ) {
+
+    alert('Você não possui permissão para esta operação.');
+
+    return;
+
+  }
+
+  document.getElementById('tituloModulo').textContent =
+    configuracao.titulo;
+
+  document.getElementById('iconeModulo').textContent =
+    configuracao.icone;
+
+  document.getElementById('conteudoModulo').textContent =
+    'Módulo em preparação. Em breve estará disponível.';
+
+  document.getElementById('telaMenu').hidden = true;
+
+  document.getElementById('telaModulo').hidden = false;
+
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth'
+  });
+
+}
+
+// VOLTAR AO MENU
+
+function voltarMenu() {
+
+  document.getElementById('telaModulo').hidden = true;
+
+  document.getElementById('telaMenu').hidden = false;
+
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth'
+  });
+
+}
+
+// ENCERRAR SESSÃO
+
+function sair() {
+
+  tokenSessao = null;
+
+  usuarioAtual = null;
+
+  if (
+    typeof google !== 'undefined' &&
+    google.accounts &&
+    google.accounts.id
+  ) {
+
+    google.accounts.id.disableAutoSelect();
+
+  }
+
+  window.location.reload();
+
+}
+
+// INICIALIZAÇÃO DO LOGIN GOOGLE
 
 window.addEventListener('load', function () {
 
