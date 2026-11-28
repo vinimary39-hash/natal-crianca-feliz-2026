@@ -112,6 +112,34 @@ p {
   margin: 30px 0;
 }
 
+.botaoGoogleOAuth {
+
+  background: #FFFFFF;
+  color: #3C4043;
+  border: 1px solid #DADCE0;
+  border-radius: 6px;
+  padding: 14px 25px;
+  font-family: Arial, sans-serif;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  min-width: 220px;
+
+}
+
+.botaoGoogleOAuth:hover {
+
+  background: #F1F5FA;
+
+}
+
+.botaoGoogleOAuth:disabled {
+
+  opacity: 0.6;
+  cursor: not-allowed;
+
+}
+
 #mensagem {
   font-size: 14px;
   font-weight: bold;
@@ -315,7 +343,21 @@ footer {
       e organizadores autorizados.
     </p>
 
-    <div id="botaoGoogle"></div>
+    
+<div id="botaoGoogle">
+
+  <button
+    id="entrarGoogle"
+    class="botaoGoogleOAuth"
+    onclick="iniciarLoginOAuth()"
+    disabled>
+
+    Entrar com Google
+
+  </button>
+
+</div>
+
 
     <p id="mensagem" role="status">
       Carregando acesso Google...
@@ -600,6 +642,28 @@ let usuarioAtual = null;
 
 let autenticando = false;
 
+  
+// GERADOR CRIPTOGRÁFICO
+
+function gerarIdentificadorSeguro() {
+
+  const bytes = new Uint8Array(32);
+
+  window.crypto.getRandomValues(bytes);
+
+  return Array.from(bytes)
+
+    .map(byte =>
+      byte.toString(16).padStart(2, '0')
+    )
+
+    .join('');
+
+}
+
+  
+
+
 // CONFIGURAÇÃO DOS MÓDULOS
 
 const MODULOS = {
@@ -728,85 +792,251 @@ async function chamarAPI(acao, dados = {}, token = tokenSessao) {
 
 }
 
-// AUTENTICAÇÃO GOOGLE
 
-async function receberCredencial(resposta) {
+
+// AUTENTICAÇÃO GOOGLE OAUTH
+
+const REDIRECIONAMENTO_GOOGLE =
+  'https://vinimary39-hash.github.io/natal-crianca-feliz-2026/admin.html';
+
+const CHAVE_OAUTH = 'NATAL_OAUTH_TEMPORARIO';
+
+
+// GERAR CHALLENGE PKCE
+
+async function gerarChallengePKCE(verificador) {
+
+  const bytes = new TextEncoder().encode(verificador);
+
+  const hash = await window.crypto.subtle.digest(
+    'SHA-256',
+    bytes
+  );
+
+  return btoa(
+    String.fromCharCode(...new Uint8Array(hash))
+  )
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
+
+}
+
+
+// INICIAR LOGIN
+
+async function iniciarLoginOAuth() {
+
+  if (autenticando || usuarioAtual) return;
+
+  autenticando = true;
 
   const mensagem = document.getElementById('mensagem');
 
-  if (autenticando || usuarioAtual) {
-    return;
+  document.getElementById('entrarGoogle').disabled = true;
+
+  try {
+
+    mensagem.textContent = 'Preparando acesso seguro...';
+
+    const estado = gerarIdentificadorSeguro();
+
+    const verificador = gerarIdentificadorSeguro();
+
+    const challenge = await gerarChallengePKCE(verificador);
+
+    const resultado = await chamarAPI(
+
+      'criarDesafio',
+
+      {
+        estado: estado,
+        challenge: challenge
+      },
+
+      null
+
+    );
+
+    if (!resultado.sucesso || !resultado.desafio) {
+
+      throw new Error('Falha ao preparar autenticação.');
+
+    }
+
+    sessionStorage.setItem(
+
+      CHAVE_OAUTH,
+
+      JSON.stringify({
+        estado: estado,
+        verificador: verificador,
+        desafio: resultado.desafio
+      })
+
+    );
+
+    const parametros = new URLSearchParams({
+
+      client_id: CLIENTE_GOOGLE,
+
+      redirect_uri: REDIRECIONAMENTO_GOOGLE,
+
+      response_type: 'code',
+
+      scope: 'openid email profile',
+
+      state: estado,
+
+      code_challenge: challenge,
+
+      code_challenge_method: 'S256',
+
+      prompt: 'select_account'
+
+    });
+
+    window.location.assign(
+
+      'https://accounts.google.com/o/oauth2/v2/auth?' +
+      parametros.toString()
+
+    );
+
+  } catch (erro) {
+
+    falhaLoginOAuth();
+
   }
 
-  if (!resposta || !resposta.credential) {
+}
 
-    mensagem.style.color = '#A51F24';
 
-    mensagem.textContent =
-      'Não foi possível receber a credencial Google.';
+// RECEBER RETORNO DO GOOGLE
 
-    return;
+async function receberRetornoOAuth() {
+
+  const parametros = new URLSearchParams(
+    window.location.search
+  );
+
+  if (!parametros.has('code') && !parametros.has('error')) {
+
+    return false;
 
   }
 
   autenticando = true;
 
-  mensagem.style.color = '#215B38';
+  const mensagem = document.getElementById('mensagem');
 
-  mensagem.textContent =
-    'Validando sua conta... Aguarde.';
+  const codigo = parametros.get('code');
+
+  const estado = parametros.get('state');
+
+  const erroGoogle = parametros.get('error');
+
+  window.history.replaceState(
+    null,
+    '',
+    window.location.pathname
+  );
 
   try {
 
+    const registro = sessionStorage.getItem(CHAVE_OAUTH);
+
+    sessionStorage.removeItem(CHAVE_OAUTH);
+
+    if (erroGoogle || !registro || !codigo) {
+
+      throw new Error('Autorização interrompida.');
+
+    }
+
+    const tentativa = JSON.parse(registro);
+
+    if (!estado || estado !== tentativa.estado) {
+
+      throw new Error('Estado de autenticação inválido.');
+
+    }
+
+    mensagem.style.color = '#215B38';
+
+    mensagem.textContent = 'Validando sua conta... Aguarde.';
+
     const resultado = await chamarAPI(
-      'autenticar',
-      {},
-      resposta.credential
+
+      'autenticarOAuth',
+
+      {
+        codigo: codigo,
+        estado: estado,
+        verificador: tentativa.verificador,
+        desafio: tentativa.desafio
+      },
+
+      null
+
     );
 
     if (
       !resultado.sucesso ||
-      !['Administrador','Organizador'].includes(resultado.perfil)
+      !resultado.token ||
+      !['Administrador', 'Organizador'].includes(resultado.perfil)
     ) {
 
-      tokenSessao = null;
-
-      usuarioAtual = null;
-
-      mensagem.style.color = '#A51F24';
-
-      mensagem.textContent =
-        'Acesso negado. Conta não autorizada ou credencial inválida.';
-
-      return;
+      throw new Error('Acesso não autorizado.');
 
     }
 
-    tokenSessao = resposta.credential;
+    tokenSessao = resultado.token;
 
     usuarioAtual = {
       nome: resultado.nome,
       perfil: resultado.perfil
     };
 
+    autenticando = false;
+
     exibirPainel();
 
   } catch (erro) {
 
-    tokenSessao = null;
-
-    usuarioAtual = null;
-
-    mensagem.style.color = '#A51F24';
-
-    mensagem.textContent =
-      'Não foi possível comunicar com o servidor. Tente novamente.';
-
-  } finally {
-
-    autenticando = false;
+    falhaLoginOAuth();
 
   }
+
+  return true;
+
+}
+
+
+// TRATAMENTO DE FALHAS
+
+function falhaLoginOAuth() {
+
+  autenticando = false;
+
+  tokenSessao = null;
+
+  usuarioAtual = null;
+
+  try {
+
+    sessionStorage.removeItem(CHAVE_OAUTH);
+
+  } catch (erro) {}
+
+  const mensagem = document.getElementById('mensagem');
+
+  mensagem.style.color = '#A51F24';
+
+  mensagem.textContent =
+    'Acesso não autorizado ou login interrompido. Tente novamente.';
+
+  document.getElementById('entrarGoogle').disabled = false;
 
 }
 
@@ -902,71 +1132,90 @@ function voltarMenu() {
 
 }
 
+
 // ENCERRAR SESSÃO
 
-function sair() {
+async function sair() {
+
+  const token = tokenSessao;
 
   tokenSessao = null;
 
   usuarioAtual = null;
 
-  if (
-    typeof google !== 'undefined' &&
-    google.accounts &&
-    google.accounts.id
-  ) {
+  try {
 
-    google.accounts.id.disableAutoSelect();
+    if (token) {
+
+      const resultado = await chamarAPI(
+
+        'encerrarSessao',
+
+        {},
+
+        token
+
+      );
+
+      if (!resultado.sucesso) {
+
+        throw new Error(
+          'Falha ao encerrar sessão.'
+        );
+
+      }
+
+    }
+
+  } catch (erro) {
+
+    alert(
+      'A sessão local foi encerrada, mas não foi possível confirmar o encerramento no servidor.'
+    );
+
+  } finally {
+
+    window.location.reload();
 
   }
-
-  window.location.reload();
 
 }
 
-// INICIALIZAÇÃO DO LOGIN GOOGLE
 
-window.addEventListener('load', function () {
+
+
+// INICIALIZAÇÃO DO LOGIN GOOGLE OAUTH
+
+window.addEventListener('load', async function () {
 
   const mensagem = document.getElementById('mensagem');
 
-  if (typeof google === 'undefined') {
+  const botao = document.getElementById('entrarGoogle');
 
-    mensagem.textContent =
-      'Não foi possível carregar o login Google.';
+  botao.disabled = true;
 
-    return;
+  try {
+
+    const retorno = await receberRetornoOAuth();
+
+    if (!retorno) {
+
+      mensagem.style.color = '#215B38';
+
+      mensagem.textContent = 'Entre com sua conta Google.';
+
+      botao.disabled = false;
+
+    }
+
+  } catch (erro) {
+
+    falhaLoginOAuth();
 
   }
 
-  google.accounts.id.initialize({
-
-    client_id: CLIENTE_GOOGLE,
-
-    callback: receberCredencial,
-
-    auto_select: false
-
-  });
-
-  google.accounts.id.renderButton(
-
-    document.getElementById('botaoGoogle'),
-
-    {
-      theme: 'outline',
-      size: 'large',
-      text: 'signin_with',
-      shape: 'rectangular',
-      logo_alignment: 'left'
-    }
-
-  );
-
-  mensagem.textContent =
-    'Entre com sua conta Google.';
-
 });
+
 
 </script>
 
