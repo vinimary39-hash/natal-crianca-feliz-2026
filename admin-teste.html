@@ -1206,11 +1206,21 @@ if (modulo === 'dinheiro') {
 
   exibirFormularioDoces();
 
+
 } else if (modulo === 'pendentes') {
 
   exibirPendencias();
 
+} else if (modulo === 'despesas') {
+
+  exibirFormularioFinanceiro('despesa');
+
+} else if (modulo === 'rendimentos') {
+
+  exibirFormularioFinanceiro('rendimento');
+
 } else {
+
 
 
   document.getElementById('conteudoModulo').textContent =
@@ -2203,6 +2213,237 @@ async function confirmarRecebimento(id, tipo, botao) {
     botao.disabled = false;
 
     botao.textContent = 'Confirmar recebimento';
+
+  }
+
+}
+
+  
+// FORMULÁRIOS FINANCEIROS
+
+function exibirFormularioFinanceiro(tipo) {
+
+  if (
+    !usuarioAtual ||
+    usuarioAtual.perfil !== 'Administrador'
+  ) return;
+
+  if (!['despesa', 'rendimento'].includes(tipo)) return;
+
+  const despesa = tipo === 'despesa';
+
+  const conteudo =
+    document.getElementById('conteudoModulo');
+
+  conteudo.innerHTML = `
+
+    <form id="formFinanceiro"
+          onsubmit="enviarFinanceiro(event, '${tipo}')"
+          style="display:grid;gap:15px;text-align:left;">
+
+      <label>
+
+        ${despesa ? 'Valor da despesa' : 'Valor do rendimento'} (R$)
+
+        <input
+          id="valorFinanceiro"
+          type="number"
+          min="0.01"
+          step="0.01"
+          inputmode="decimal"
+          placeholder="0,00"
+          required>
+
+      </label>
+
+      <label>
+
+        ${despesa ? 'Descrição da despesa' : 'Observação'}
+
+        <textarea
+          id="descricaoFinanceiro"
+          rows="3"
+          maxlength="250"
+          placeholder="${despesa
+            ? 'Ex.: Compra de doces para a campanha'
+            : 'Ex.: Rendimento do cofrinho Mercado Pago'}"
+          required></textarea>
+
+      </label>
+
+      <p style="color:#215B38;font-size:14px;">
+
+        ${despesa
+          ? 'A descrição e o valor da despesa serão divulgados na prestação de contas.'
+          : 'O rendimento será contabilizado separadamente das doações.'}
+
+      </p>
+
+      <label>
+
+        <input
+          id="conferidoFinanceiro"
+          type="checkbox"
+          required>
+
+        Confirmo que conferi o valor informado.
+
+      </label>
+
+      <button
+        id="salvarFinanceiro"
+        type="submit"
+        class="botao">
+
+        ${despesa ? 'Registrar despesa' : 'Registrar rendimento'}
+
+      </button>
+
+      <p id="resultadoFinanceiro"
+         role="status"
+         style="font-weight:bold;">
+      </p>
+
+    </form>
+
+  `;
+
+}
+
+
+// ENVIO DOS REGISTROS FINANCEIROS
+
+async function enviarFinanceiro(event, tipo) {
+
+  event.preventDefault();
+
+  if (
+    !usuarioAtual ||
+    usuarioAtual.perfil !== 'Administrador'
+  ) return;
+
+  if (!['despesa', 'rendimento'].includes(tipo)) return;
+
+  const formulario =
+    document.getElementById('formFinanceiro');
+
+  const botao =
+    document.getElementById('salvarFinanceiro');
+
+  const mensagem =
+    document.getElementById('resultadoFinanceiro');
+
+  if (botao.disabled) return;
+
+  const valor = Number(
+    document.getElementById('valorFinanceiro').value
+  );
+
+  const descricao = document
+    .getElementById('descricaoFinanceiro')
+    .value.trim();
+
+  const conferido = document
+    .getElementById('conferidoFinanceiro')
+    .checked;
+
+  mensagem.style.color = '#A51F24';
+
+  if (!Number.isFinite(valor) || valor < 0.01) {
+
+    mensagem.textContent = 'Informe um valor válido.';
+
+    return;
+
+  }
+
+  if (!descricao) {
+
+    mensagem.textContent = 'Informe a descrição.';
+
+    return;
+
+  }
+
+  if (!conferido) {
+
+    mensagem.textContent = 'Confirme o valor informado.';
+
+    return;
+
+  }
+
+  const despesa = tipo === 'despesa';
+
+  if (!formulario.dataset.idRegistro) {
+
+    formulario.dataset.idRegistro =
+      window.crypto.randomUUID();
+
+  }
+
+  const dados = {
+
+    id: formulario.dataset.idRegistro,
+    valor: valor
+
+  };
+
+  if (despesa) {
+
+    dados.descricao = descricao;
+
+  } else {
+
+    dados.observacao = descricao;
+
+  }
+
+  botao.disabled = true;
+
+  mensagem.style.color = '#215B38';
+
+  mensagem.textContent = 'Registrando...';
+
+  try {
+
+    const resultado = await chamarAPI(
+
+      despesa
+        ? 'registrarDespesa'
+        : 'registrarRendimento',
+
+      dados
+
+    );
+
+    if (!resultado.sucesso) {
+
+      throw new Error(
+        resultado.mensagem || 'Falha no registro.'
+      );
+
+    }
+
+    mensagem.style.color = '#215B38';
+
+    mensagem.textContent =
+      resultado.mensagem || 'Registro efetuado com sucesso!';
+
+    formulario.reset();
+
+    delete formulario.dataset.idRegistro;
+
+  } catch (erro) {
+
+    mensagem.style.color = '#A51F24';
+
+    mensagem.textContent =
+      'Não foi possível confirmar o registro. Tente novamente sem alterar os dados.';
+
+  } finally {
+
+    botao.disabled = false;
 
   }
 
