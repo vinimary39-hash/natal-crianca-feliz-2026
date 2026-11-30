@@ -1,0 +1,2248 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#A51F24">
+
+<title>Central Administrativa - Natal Criança Feliz 2026</title>
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+
+<style>
+
+:root {
+  --vermelho: #A51F24;
+  --verde: #215B38;
+  --dourado: #E8BD63;
+  --creme: #FFF5DF;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: var(--creme);
+  color: #26352D;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: url("natal.png") center center / cover no-repeat;
+  z-index: -1;
+}
+
+header {
+  background: rgba(165,31,36,0.85);
+  color: white;
+  text-align: center;
+  padding: 25px 15px;
+  border-bottom: 5px solid var(--dourado);
+}
+
+header h1 {
+  font-size: 25px;
+  margin: 15px 0;
+}
+
+header p {
+  margin: 8px 0;
+}
+
+.decoracao {
+  font-size: 38px;
+}
+
+.subtitulo {
+  color: var(--dourado);
+  font-weight: bold;
+}
+
+main {
+  width: 100%;
+  max-width: 850px;
+  margin: 25px auto;
+  padding: 15px;
+  flex: 1;
+}
+
+.card {
+  background: rgba(255,255,255,0.92);
+  border-radius: 18px;
+  border-top: 5px solid var(--dourado);
+  padding: 25px 20px;
+  text-align: center;
+  box-shadow: 0 5px 20px #00000025;
+}
+
+#telaLogin {
+  max-width: 480px;
+  margin: auto;
+}
+
+.cadeado {
+  font-size: 55px;
+}
+
+h2, h3 {
+  color: var(--verde);
+}
+
+p {
+  line-height: 1.6;
+}
+
+#botaoGoogle {
+  display: flex;
+  justify-content: center;
+  margin: 30px 0;
+}
+
+.botaoGoogleOAuth {
+
+  background: #FFFFFF;
+  color: #3C4043;
+  border: 1px solid #DADCE0;
+  border-radius: 6px;
+  padding: 14px 25px;
+  font-family: Arial, sans-serif;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  min-width: 220px;
+
+}
+
+.botaoGoogleOAuth:hover {
+
+  background: #F1F5FA;
+
+}
+
+.botaoGoogleOAuth:disabled {
+
+  opacity: 0.6;
+  cursor: not-allowed;
+
+}
+
+#mensagem {
+  font-size: 14px;
+  font-weight: bold;
+  color: var(--verde);
+  overflow-wrap: anywhere;
+}
+
+.aviso {
+  font-size: 13px;
+  color: #666;
+}
+
+.voltar {
+  display: block;
+  margin-top: 20px;
+  padding: 14px;
+  background: var(--verde);
+  color: white;
+  border-radius: 9px;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+/* IDENTIFICAÇÃO DO USUÁRIO */
+
+.usuario {
+  background: rgba(33,91,56,0.95);
+  color: white;
+  border-radius: 15px;
+  padding: 20px;
+  margin-bottom: 20px;
+  border-bottom: 4px solid var(--dourado);
+  box-shadow: 0 5px 15px #00000025;
+}
+
+.usuario h2 {
+  color: white;
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
+}
+
+.usuario p {
+  margin: 5px 0;
+}
+
+.perfil {
+  display: inline-block;
+  background: var(--dourado);
+  color: #26352D;
+  border-radius: 20px;
+  padding: 7px 15px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+/* MENU ADMINISTRATIVO */
+
+.grupo {
+  background: rgba(255,255,255,0.92);
+  padding: 18px;
+  border-radius: 15px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 15px #00000020;
+  border-top: 4px solid var(--dourado);
+}
+
+.grupo h3 {
+  margin: 0 0 18px;
+  font-size: 18px;
+}
+
+.menu {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 12px;
+}
+
+.botaoMenu {
+  width: 100%;
+  min-height: 115px;
+  background: #FFFFFF;
+  color: var(--verde);
+  border: 1px solid #D5E1D8;
+  border-radius: 12px;
+  padding: 15px 8px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: bold;
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: 0.2s;
+}
+
+.botaoMenu:hover {
+  background: #E8F3EB;
+  border-color: var(--verde);
+}
+
+.botaoMenu:active {
+  transform: scale(0.97);
+}
+
+.botaoMenu:focus-visible {
+  outline: 3px solid var(--dourado);
+}
+
+.iconeMenu {
+  font-size: 32px;
+}
+
+.botaoCancelar {
+  color: var(--vermelho);
+  border-color: #E5C5C5;
+}
+
+/* ÁREA DOS FORMULÁRIOS */
+
+#telaModulo {
+  margin-bottom: 20px;
+}
+
+#iconeModulo {
+  font-size: 45px;
+}
+
+.botaoPadrao {
+  width: 100%;
+  border: 0;
+  border-radius: 9px;
+  background: var(--verde);
+  color: white;
+  padding: 14px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.botaoSair {
+  width: 100%;
+  background: var(--vermelho);
+  color: white;
+  padding: 15px;
+  border: 0;
+  border-radius: 10px;
+  font-weight: bold;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+footer {
+  background: var(--verde);
+  color: white;
+  text-align: center;
+  padding: 20px;
+  font-size: 13px;
+}
+
+@media (min-width: 650px) {
+
+  .menu {
+    grid-template-columns: repeat(3, minmax(0,1fr));
+  }
+
+}
+
+  
+/* FORMULÁRIOS ADMINISTRATIVOS */
+
+#conteudoModulo form {
+
+  width: 100%;
+  box-sizing: border-box;
+
+}
+
+#conteudoModulo form label {
+
+  display: block;
+  font-size: 15px;
+  font-weight: bold;
+  line-height: 1.5;
+
+}
+
+#conteudoModulo input:not([type="checkbox"]),
+#conteudoModulo select,
+#conteudoModulo textarea {
+
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px;
+  margin-top: 6px;
+
+  border: 1px solid #C8C8C8;
+  border-radius: 8px;
+
+  background: #FFFFFF;
+  color: #333333;
+
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+
+}
+
+#conteudoModulo input:focus,
+#conteudoModulo select:focus,
+#conteudoModulo textarea:focus {
+
+  outline: 2px solid #215B38;
+  border-color: #215B38;
+
+}
+
+#conteudoModulo input[type="checkbox"] {
+
+  width: 19px;
+  height: 19px;
+  margin-right: 8px;
+  vertical-align: middle;
+  accent-color: #215B38;
+  cursor: pointer;
+
+}
+
+#conteudoModulo .botao {
+
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 8px;
+  cursor: pointer;
+
+}
+
+#conteudoModulo button:disabled {
+
+  opacity: 0.6;
+  cursor: not-allowed;
+
+}
+
+#conteudoModulo p {
+
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+  <div class="decoracao">🎄 🏍️ 🎅</div>
+
+  <h1>2º Natal Criança Feliz 2026</h1>
+
+  <p>Motoboys de Garuva - SC</p>
+
+  <p class="subtitulo">
+    Central administrativa
+  </p>
+
+</header>
+
+<main>
+
+  <!-- TELA DE LOGIN -->
+
+  <section id="telaLogin" class="card">
+
+    <div class="cadeado">🔐</div>
+
+    <h2>Área restrita</h2>
+
+    <p>
+      Acesso exclusivo aos administradores
+      e organizadores autorizados.
+    </p>
+
+    
+<div id="botaoGoogle">
+
+  <button
+    id="entrarGoogle"
+    class="botaoGoogleOAuth"
+    onclick="iniciarLoginOAuth()"
+    disabled>
+
+    Entrar com Google
+
+  </button>
+
+</div>
+
+
+    <p id="mensagem" role="status">
+      Carregando acesso Google...
+    </p>
+
+    <p class="aviso">
+      Somente contas previamente cadastradas
+      poderão acessar o sistema administrativo.
+    </p>
+
+    <a class="voltar" href="index.html">
+      ← Voltar ao site da campanha
+    </a>
+
+  </section>
+
+  <!-- PAINEL ADMINISTRATIVO -->
+
+  <section id="telaPainel" hidden>
+
+    <div class="usuario">
+
+      <h2 id="nomeUsuario"></h2>
+
+      <p>⚠️ AMBIENTE DE TESTES — SEM VALIDADE FINANCEIRA</p>
+
+      <span id="perfilUsuario" class="perfil"></span>
+
+    </div>
+
+    <div id="telaMenu">
+
+      <!-- MENU COMUM AOS DOIS PERFIS -->
+
+      <div class="grupo">
+
+        <h3>🎁 Arrecadação</h3>
+
+        <div class="menu">
+
+          <button class="botaoMenu"
+            onclick="abrirModulo('dinheiro')">
+
+            <span class="iconeMenu">💵</span>
+            Receber dinheiro
+
+          </button>
+
+          <button class="botaoMenu"
+            data-admin
+            onclick="abrirModulo('pix')">
+
+            <span class="iconeMenu">📲</span>
+            Registrar Pix
+
+          </button>
+
+          <button class="botaoMenu"
+            onclick="abrirModulo('doces')">
+
+            <span class="iconeMenu">🍬</span>
+            Receber doces
+
+          </button>
+
+          <button class="botaoMenu"
+            data-admin
+            onclick="abrirModulo('pendentes')">
+
+            <span class="iconeMenu">📋</span>
+            Confirmar recebimentos
+
+          </button>
+
+          <button class="botaoMenu"
+            onclick="abrirModulo('meusRegistros')">
+
+            <span class="iconeMenu">📝</span>
+            Meus registros
+
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- MENU FINANCEIRO -->
+
+      <div class="grupo" data-admin>
+
+        <h3>💰 Financeiro</h3>
+
+        <div class="menu">
+
+          <button class="botaoMenu"
+            onclick="abrirModulo('financeiro')">
+
+            <span class="iconeMenu">📊</span>
+            Resumo financeiro
+
+          </button>
+
+          <button class="botaoMenu"
+            onclick="abrirModulo('despesas')">
+
+            <span class="iconeMenu">🧾</span>
+            Registrar despesas
+
+          </button>
+
+          <button class="botaoMenu"
+            onclick="abrirModulo('rendimentos')">
+
+            <span class="iconeMenu">💰</span>
+            Registrar rendimentos
+
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- ESTOQUE E KITS -->
+
+      <div class="grupo" data-admin>
+
+        <h3>📦 Estoque e preparação</h3>
+
+        <div class="menu">
+
+          <button class="botaoMenu"
+            onclick="abrirModulo('compras')">
+
+            <span class="iconeMenu">🛒</span>
+            Doces comprados
+
+          </button>
+
+          <button class="botaoMenu"
+            onclick="abrirModulo('estoque')">
+
+            <span class="iconeMenu">📦</span>
+            Consultar estoque
+
+          </button>
+
+          <button class="botaoMenu"
+            onclick="abrirModulo('kits')">
+
+            <span class="iconeMenu">🎁</span>
+            Atualizar kits
+
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- MURAL DE FOTOS -->
+
+      <div class="grupo">
+
+        <h3>📸 Mural da campanha</h3>
+
+        <div class="menu">
+
+          <button class="botaoMenu"
+            onclick="abrirModulo('publicarFoto')">
+
+            <span class="iconeMenu">📷</span>
+            Publicar fotos
+
+          </button>
+
+          <button class="botaoMenu"
+            data-admin
+            onclick="abrirModulo('gerenciarFotos')">
+
+            <span class="iconeMenu">🖼️</span>
+            Gerenciar publicações
+
+          </button>
+
+          <button class="botaoMenu"
+            onclick="window.open('index.html','_blank','noopener')">
+
+            <span class="iconeMenu">🌐</span>
+            Ver site público
+
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- CONTROLE ADMINISTRATIVO -->
+
+      <div class="grupo" data-admin>
+
+        <h3>⚙️ Controle administrativo</h3>
+
+        <div class="menu">
+
+          <button class="botaoMenu botaoCancelar"
+            onclick="abrirModulo('cancelamentos')">
+
+            <span class="iconeMenu">❌</span>
+            Consultar e cancelar registros
+
+          </button>
+
+          <button class="botaoMenu"
+            onclick="abrirModulo('auditoria')">
+
+            <span class="iconeMenu">📑</span>
+            Histórico de atividades
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ÁREA DE EXIBIÇÃO DOS MÓDULOS -->
+
+    <section id="telaModulo" class="card" hidden>
+
+      <div id="iconeModulo"></div>
+
+      <h2 id="tituloModulo"></h2>
+
+      <div id="conteudoModulo">
+
+        <p>
+          Módulo em preparação.
+        </p>
+
+      </div>
+
+      <button class="botaoPadrao"
+        onclick="voltarMenu()">
+
+        ← Voltar ao menu
+
+      </button>
+
+    </section>
+
+    <button class="botaoSair" onclick="sair()">
+
+      🚪 Sair da conta
+
+    </button>
+
+  </section>
+
+</main>
+
+<footer>
+
+  <p>Juntos, levando alegria sobre duas rodas!</p>
+
+  <p>Central administrativa - Versão 1.2</p>
+
+</footer>
+
+<script>
+
+const CLIENTE_GOOGLE =
+  '327140529520-lqfhq1j5arlb876igvqp55f27hlsubu7.apps.googleusercontent.com';
+
+
+const API_ADMIN =
+  'https://script.google.com/macros/s/AKfycbzKzuvbrQI2DY2MMOJOfhKDoVLlkCPKlCgcdXzvWoBBZaFN8rBjGMkVeDIcYrB48e4EtA/exec';
+
+
+// SESSÃO TEMPORÁRIA EM MEMÓRIA
+
+let tokenSessao = null;
+
+let usuarioAtual = null;
+
+let autenticando = false;
+
+  
+// GERADOR CRIPTOGRÁFICO
+
+function gerarIdentificadorSeguro() {
+
+  const bytes = new Uint8Array(32);
+
+  window.crypto.getRandomValues(bytes);
+
+  return Array.from(bytes)
+
+    .map(byte =>
+      byte.toString(16).padStart(2, '0')
+    )
+
+    .join('');
+
+}
+
+  
+
+
+// CONFIGURAÇÃO DOS MÓDULOS
+
+const MODULOS = {
+
+  dinheiro: {
+    titulo: 'Receber dinheiro',
+    icone: '💵',
+    admin: false
+  },
+
+  pix: {
+    titulo: 'Registrar Pix',
+    icone: '📲',
+    admin: true
+  },
+
+  doces: {
+    titulo: 'Receber doces',
+    icone: '🍬',
+    admin: false
+  },
+
+  pendentes: {
+    titulo: 'Confirmar recebimentos',
+    icone: '📋',
+    admin: true
+  },
+
+  meusRegistros: {
+    titulo: 'Meus registros',
+    icone: '📝',
+    admin: false
+  },
+
+  financeiro: {
+    titulo: 'Resumo financeiro',
+    icone: '📊',
+    admin: true
+  },
+
+  despesas: {
+    titulo: 'Registrar despesas',
+    icone: '🧾',
+    admin: true
+  },
+
+  rendimentos: {
+    titulo: 'Registrar rendimentos',
+    icone: '🪙',
+    admin: true
+  },
+
+  compras: {
+    titulo: 'Doces comprados',
+    icone: '🛒',
+    admin: true
+  },
+
+  estoque: {
+    titulo: 'Consultar estoque',
+    icone: '📦',
+    admin: true
+  },
+
+  kits: {
+    titulo: 'Atualizar kits',
+    icone: '🎁',
+    admin: true
+  },
+
+  publicarFoto: {
+    titulo: 'Publicar fotos',
+    icone: '📷',
+    admin: false
+  },
+
+  gerenciarFotos: {
+    titulo: 'Gerenciar publicações',
+    icone: '🖼️',
+    admin: true
+  },
+
+  cancelamentos: {
+    titulo: 'Consultar e cancelar registros',
+    icone: '❌',
+    admin: true
+  },
+
+  auditoria: {
+    titulo: 'Histórico de atividades',
+    icone: '📑',
+    admin: true
+  }
+
+};
+
+// COMUNICAÇÃO COM O SERVIDOR
+
+async function chamarAPI(acao, dados = {}, token = tokenSessao) {
+
+  const requisicao = await fetch(API_ADMIN, {
+
+    method: 'POST',
+
+    headers: {
+      'Content-Type': 'text/plain;charset=UTF-8'
+    },
+
+    body: JSON.stringify({
+      acao: acao,
+      token: token,
+      dados: dados
+    }),
+
+    redirect: 'follow'
+
+  });
+
+  if (!requisicao.ok) {
+
+    throw new Error('Falha na comunicação.');
+
+  }
+
+  return await requisicao.json();
+
+}
+
+
+
+// AUTENTICAÇÃO GOOGLE OAUTH
+
+
+const REDIRECIONAMENTO_GOOGLE =
+  'https://vinimary39-hash.github.io/natal-crianca-feliz-2026/admin-teste.html';
+
+
+const CHAVE_OAUTH = 'NATAL_OAUTH_TEMPORARIO';
+
+
+// GERAR CHALLENGE PKCE
+
+async function gerarChallengePKCE(verificador) {
+
+  const bytes = new TextEncoder().encode(verificador);
+
+  const hash = await window.crypto.subtle.digest(
+    'SHA-256',
+    bytes
+  );
+
+  return btoa(
+    String.fromCharCode(...new Uint8Array(hash))
+  )
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
+
+}
+
+
+// INICIAR LOGIN
+
+async function iniciarLoginOAuth() {
+
+  if (autenticando || usuarioAtual) return;
+
+  autenticando = true;
+
+  const mensagem = document.getElementById('mensagem');
+
+  document.getElementById('entrarGoogle').disabled = true;
+
+  try {
+
+    mensagem.textContent = 'Preparando acesso seguro...';
+
+    const estado = gerarIdentificadorSeguro();
+
+    const verificador = gerarIdentificadorSeguro();
+
+    const challenge = await gerarChallengePKCE(verificador);
+
+    const resultado = await chamarAPI(
+
+      'criarDesafio',
+
+      {
+        estado: estado,
+        challenge: challenge
+      },
+
+      null
+
+    );
+
+    if (!resultado.sucesso || !resultado.desafio) {
+
+      throw new Error('Falha ao preparar autenticação.');
+
+    }
+
+    sessionStorage.setItem(
+
+      CHAVE_OAUTH,
+
+      JSON.stringify({
+        estado: estado,
+        verificador: verificador,
+        desafio: resultado.desafio
+      })
+
+    );
+
+    const parametros = new URLSearchParams({
+
+      client_id: CLIENTE_GOOGLE,
+
+      redirect_uri: REDIRECIONAMENTO_GOOGLE,
+
+      response_type: 'code',
+
+      scope: 'openid email profile',
+
+      state: estado,
+
+      code_challenge: challenge,
+
+      code_challenge_method: 'S256',
+
+      prompt: 'select_account'
+
+    });
+
+    window.location.assign(
+
+      'https://accounts.google.com/o/oauth2/v2/auth?' +
+      parametros.toString()
+
+    );
+
+  } catch (erro) {
+
+    falhaLoginOAuth();
+
+  }
+
+}
+
+
+// RECEBER RETORNO DO GOOGLE
+
+async function receberRetornoOAuth() {
+
+  const parametros = new URLSearchParams(
+    window.location.search
+  );
+
+  if (!parametros.has('code') && !parametros.has('error')) {
+
+    return false;
+
+  }
+
+  autenticando = true;
+
+  const mensagem = document.getElementById('mensagem');
+
+  const codigo = parametros.get('code');
+
+  const estado = parametros.get('state');
+
+  const erroGoogle = parametros.get('error');
+
+  window.history.replaceState(
+    null,
+    '',
+    window.location.pathname
+  );
+
+  try {
+
+    const registro = sessionStorage.getItem(CHAVE_OAUTH);
+
+    sessionStorage.removeItem(CHAVE_OAUTH);
+
+    if (erroGoogle || !registro || !codigo) {
+
+      throw new Error('Autorização interrompida.');
+
+    }
+
+    const tentativa = JSON.parse(registro);
+
+    if (!estado || estado !== tentativa.estado) {
+
+      throw new Error('Estado de autenticação inválido.');
+
+    }
+
+    mensagem.style.color = '#215B38';
+
+    mensagem.textContent = 'Validando sua conta... Aguarde.';
+
+    const resultado = await chamarAPI(
+
+      'autenticarOAuth',
+
+      {
+        codigo: codigo,
+        estado: estado,
+        verificador: tentativa.verificador,
+        desafio: tentativa.desafio
+      },
+
+      null
+
+    );
+
+    if (
+      !resultado.sucesso ||
+      !resultado.token ||
+      !['Administrador', 'Organizador'].includes(resultado.perfil)
+    ) {
+
+      throw new Error('Acesso não autorizado.');
+
+    }
+
+    tokenSessao = resultado.token;
+
+    usuarioAtual = {
+      nome: resultado.nome,
+      perfil: resultado.perfil
+    };
+
+    autenticando = false;
+
+    exibirPainel();
+
+  } catch (erro) {
+
+    falhaLoginOAuth();
+
+  }
+
+  return true;
+
+}
+
+
+// TRATAMENTO DE FALHAS
+
+function falhaLoginOAuth() {
+
+  autenticando = false;
+
+  tokenSessao = null;
+
+  usuarioAtual = null;
+
+  try {
+
+    sessionStorage.removeItem(CHAVE_OAUTH);
+
+  } catch (erro) {}
+
+  const mensagem = document.getElementById('mensagem');
+
+  mensagem.style.color = '#A51F24';
+
+  mensagem.textContent =
+    'Acesso não autorizado ou login interrompido. Tente novamente.';
+
+  document.getElementById('entrarGoogle').disabled = false;
+
+}
+
+// EXIBIÇÃO DO PAINEL
+
+function exibirPainel() {
+
+  if (!usuarioAtual || !tokenSessao) {
+    return;
+  }
+
+  document.getElementById('nomeUsuario').textContent =
+    'Olá, ' + usuarioAtual.nome + '!';
+
+  document.getElementById('perfilUsuario').textContent =
+    usuarioAtual.perfil;
+
+  const administrador =
+    usuarioAtual.perfil === 'Administrador';
+
+  document.querySelectorAll('[data-admin]')
+    .forEach(function(elemento) {
+
+      elemento.hidden = !administrador;
+
+    });
+
+  document.getElementById('telaLogin').hidden = true;
+
+  document.getElementById('telaPainel').hidden = false;
+
+  voltarMenu();
+
+}
+
+// ABRIR MÓDULO
+
+function abrirModulo(modulo) {
+
+  if (!usuarioAtual || !tokenSessao) {
+    return;
+  }
+
+  if (!Object.prototype.hasOwnProperty.call(MODULOS, modulo)) {
+    return;
+  }
+
+  const configuracao = MODULOS[modulo];
+
+  if (
+    configuracao.admin &&
+    usuarioAtual.perfil !== 'Administrador'
+  ) {
+
+    alert('Você não possui permissão para esta operação.');
+
+    return;
+
+  }
+
+  document.getElementById('tituloModulo').textContent =
+    configuracao.titulo;
+
+  document.getElementById('iconeModulo').textContent =
+    configuracao.icone;
+
+ 
+
+if (modulo === 'dinheiro') {
+
+  exibirFormularioDinheiro();
+
+
+} else if (modulo === 'pix') {
+
+  exibirFormularioPix();
+
+
+} else if (modulo === 'doces') {
+
+  exibirFormularioDoces();
+
+} else if (modulo === 'pendentes') {
+
+  exibirPendencias();
+
+} else {
+
+
+  document.getElementById('conteudoModulo').textContent =
+    'Módulo em preparação. Em breve estará disponível.';
+
+}
+
+
+  document.getElementById('telaMenu').hidden = true;
+
+  document.getElementById('telaModulo').hidden = false;
+
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth'
+  });
+
+}
+
+// VOLTAR AO MENU
+
+function voltarMenu() {
+
+  document.getElementById('telaModulo').hidden = true;
+
+  document.getElementById('telaMenu').hidden = false;
+
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth'
+  });
+
+}
+
+
+// ENCERRAR SESSÃO
+
+async function sair() {
+
+  const token = tokenSessao;
+
+  tokenSessao = null;
+
+  usuarioAtual = null;
+
+  try {
+
+    if (token) {
+
+      const resultado = await chamarAPI(
+
+        'encerrarSessao',
+
+        {},
+
+        token
+
+      );
+
+      if (!resultado.sucesso) {
+
+        throw new Error(
+          'Falha ao encerrar sessão.'
+        );
+
+      }
+
+    }
+
+  } catch (erro) {
+
+    alert(
+      'A sessão local foi encerrada, mas não foi possível confirmar o encerramento no servidor.'
+    );
+
+  } finally {
+
+    window.location.reload();
+
+  }
+
+}
+
+
+// FORMULÁRIO DE RECEBIMENTO EM DINHEIRO
+
+function exibirFormularioDinheiro() {
+
+  const conteudo = document.getElementById('conteudoModulo');
+
+  conteudo.innerHTML = `
+
+    <form id="formDinheiro"
+          onsubmit="enviarDoacaoDinheiro(event)"
+          style="display:grid;gap:15px;text-align:left;">
+
+      <label>
+
+        Valor recebido (R$)
+
+        <input
+          id="valorDinheiro"
+          type="number"
+          min="0.01"
+          step="0.01"
+          inputmode="decimal"
+          placeholder="0,00"
+          required>
+
+      </label>
+
+      <label>
+
+        Nome do doador (opcional)
+
+        <input
+          id="nomeDoadorDinheiro"
+          type="text"
+          maxlength="150"
+          placeholder="Deixe em branco se anônimo">
+
+      </label>
+
+      <label>
+
+        <input
+          id="muralDinheiro"
+          type="checkbox">
+
+        Doador autoriza divulgar seu nome no mural.
+
+      </label>
+
+      <p id="avisoDinheiro"
+         style="color:#215B38;font-size:14px;">
+      </p>
+
+      <button
+        id="salvarDinheiro"
+        type="submit"
+        class="botao">
+
+        Registrar doação
+
+      </button>
+
+      <p id="resultadoDinheiro"
+         role="status"
+         style="font-weight:bold;">
+      </p>
+
+    </form>
+
+  `;
+
+  document.getElementById('avisoDinheiro').textContent =
+    usuarioAtual.perfil === 'Administrador'
+      ? 'O recebimento será registrado como confirmado.'
+      : 'O recebimento ficará pendente até a confirmação do administrador.';
+
+}
+
+
+// ENVIO DA DOAÇÃO EM DINHEIRO
+
+async function enviarDoacaoDinheiro(event) {
+
+  event.preventDefault();
+
+  const formulario = document.getElementById('formDinheiro');
+
+  const botao = document.getElementById('salvarDinheiro');
+
+  const mensagem = document.getElementById('resultadoDinheiro');
+
+  if (botao.disabled) return;
+
+  const valor = Number(
+    document.getElementById('valorDinheiro').value
+  );
+
+  const nome = document
+    .getElementById('nomeDoadorDinheiro')
+    .value.trim();
+
+  const mural = document
+    .getElementById('muralDinheiro')
+    .checked;
+
+  if (!Number.isFinite(valor) || valor < 0.01) {
+
+    mensagem.style.color = '#A51F24';
+
+    mensagem.textContent = 'Informe um valor válido.';
+
+    return;
+
+  }
+
+  if (mural && !nome) {
+
+    mensagem.style.color = '#A51F24';
+
+    mensagem.textContent =
+      'Informe o nome autorizado para divulgação.';
+
+    return;
+
+  }
+
+  if (!formulario.dataset.idRegistro) {
+
+    formulario.dataset.idRegistro =
+      window.crypto.randomUUID();
+
+  }
+
+  botao.disabled = true;
+
+  mensagem.style.color = '#215B38';
+
+  mensagem.textContent = 'Registrando doação...';
+
+  try {
+
+    const resultado = await chamarAPI(
+
+      'registrarDinheiro',
+
+      {
+        id: formulario.dataset.idRegistro,
+        valor: valor,
+        nome: nome,
+        mural: mural
+      }
+
+    );
+
+    if (!resultado.sucesso) {
+
+      throw new Error(
+        resultado.mensagem || 'Falha no registro.'
+      );
+
+    }
+
+    mensagem.style.color = '#215B38';
+
+    mensagem.textContent =
+      resultado.mensagem +
+      (resultado.status ? ' Status: ' + resultado.status : '');
+
+    formulario.reset();
+
+    delete formulario.dataset.idRegistro;
+
+  } catch (erro) {
+
+    mensagem.style.color = '#A51F24';
+
+    mensagem.textContent =
+      'Não foi possível confirmar o registro. Tente novamente sem alterar os dados.';
+
+  } finally {
+
+    botao.disabled = false;
+
+  }
+
+}
+
+  
+// FORMULÁRIO DE REGISTRO PIX
+
+function exibirFormularioPix() {
+
+  const conteudo = document.getElementById('conteudoModulo');
+
+  conteudo.innerHTML = `
+
+    <form id="formPix"
+          onsubmit="enviarDoacaoPix(event)"
+          style="display:grid;gap:15px;text-align:left;">
+
+      <label>
+
+        Valor recebido (R$)
+
+        <input
+          id="valorPix"
+          type="number"
+          min="0.01"
+          step="0.01"
+          inputmode="decimal"
+          placeholder="0,00"
+          required>
+
+      </label>
+
+      <label>
+
+        Nome do doador (opcional)
+
+        <input
+          id="nomeDoadorPix"
+          type="text"
+          maxlength="150"
+          placeholder="Deixe em branco se anônimo">
+
+      </label>
+
+      <label>
+
+        <input
+          id="muralPix"
+          type="checkbox">
+
+        Doador autoriza divulgar seu nome no mural.
+
+      </label>
+
+      <label>
+
+        <input
+          id="conferidoPix"
+          type="checkbox"
+          required>
+
+        Confirmo que conferi o recebimento do Pix
+        na conta da campanha.
+
+      </label>
+
+      <p style="color:#215B38;font-size:14px;">
+
+        O valor será registrado como confirmado
+        e integrado à arrecadação pública.
+
+      </p>
+
+      <button
+        id="salvarPix"
+        type="submit"
+        class="botao">
+
+        Registrar Pix
+
+      </button>
+
+      <p id="resultadoPix"
+         role="status"
+         style="font-weight:bold;">
+      </p>
+
+    </form>
+
+  `;
+
+}
+
+
+// ENVIO DA DOAÇÃO PIX
+
+async function enviarDoacaoPix(event) {
+
+  event.preventDefault();
+
+  const formulario = document.getElementById('formPix');
+
+  const botao = document.getElementById('salvarPix');
+
+  const mensagem = document.getElementById('resultadoPix');
+
+  if (botao.disabled) return;
+
+  const valor = Number(
+    document.getElementById('valorPix').value
+  );
+
+  const nome = document
+    .getElementById('nomeDoadorPix')
+    .value.trim();
+
+  const mural = document
+    .getElementById('muralPix')
+    .checked;
+
+  const conferido = document
+    .getElementById('conferidoPix')
+    .checked;
+
+  mensagem.style.color = '#A51F24';
+
+  if (!Number.isFinite(valor) || valor < 0.01) {
+
+    mensagem.textContent = 'Informe um valor válido.';
+
+    return;
+
+  }
+
+  if (mural && !nome) {
+
+    mensagem.textContent =
+      'Informe o nome autorizado para divulgação.';
+
+    return;
+
+  }
+
+  if (!conferido) {
+
+    mensagem.textContent =
+      'Confirme o recebimento do Pix antes de registrar.';
+
+    return;
+
+  }
+
+  if (!formulario.dataset.idRegistro) {
+
+    formulario.dataset.idRegistro =
+      window.crypto.randomUUID();
+
+  }
+
+  botao.disabled = true;
+
+  mensagem.style.color = '#215B38';
+
+  mensagem.textContent = 'Registrando Pix...';
+
+  try {
+
+    const resultado = await chamarAPI(
+
+      'registrarPix',
+
+      {
+        id: formulario.dataset.idRegistro,
+        valor: valor,
+        nome: nome,
+        mural: mural,
+        conferido: conferido
+      }
+
+    );
+
+    if (!resultado.sucesso) {
+
+      throw new Error(
+        resultado.mensagem || 'Falha no registro.'
+      );
+
+    }
+
+    mensagem.style.color = '#215B38';
+
+    mensagem.textContent =
+      resultado.mensagem || 'Pix registrado com sucesso!';
+
+    formulario.reset();
+
+    delete formulario.dataset.idRegistro;
+
+  } catch (erro) {
+
+    mensagem.style.color = '#A51F24';
+
+    mensagem.textContent =
+      'Não foi possível confirmar o registro. Tente novamente sem alterar os dados.';
+
+  } finally {
+
+    botao.disabled = false;
+
+  }
+
+}
+
+  
+// FORMULÁRIO DE RECEBIMENTO DE DOCES
+
+function exibirFormularioDoces() {
+
+  const conteudo = document.getElementById('conteudoModulo');
+
+  conteudo.innerHTML = `
+
+    <form id="formDoces"
+          onsubmit="enviarDoacaoDoces(event)"
+          style="display:grid;gap:15px;text-align:left;">
+
+      <label>
+
+        Tipo de doce
+
+        <select id="produtoDoces" required>
+
+          <option value="">Selecione</option>
+          <option value="Bala">Bala</option>
+          <option value="Pirulito">Pirulito</option>
+          <option value="Chiclete">Chiclete</option>
+          <option value="Chocolate">Chocolate</option>
+          <option value="Bombom">Bombom</option>
+          <option value="Paçoca">Paçoca</option>
+          <option value="Outros">Outros</option>
+
+        </select>
+
+      </label>
+
+      <label>
+
+        Tipo de embalagem
+
+        <select id="embalagemDoces" required>
+
+          <option value="">Selecione</option>
+          <option value="Pacote">Pacote</option>
+          <option value="Caixa">Caixa</option>
+          <option value="Unidade">Unidade</option>
+          <option value="Saco">Saco</option>
+
+        </select>
+
+      </label>
+
+      <label>
+
+        Quantidade recebida
+
+        <input
+          id="quantidadeDoces"
+          type="number"
+          min="1"
+          step="1"
+          inputmode="numeric"
+          placeholder="0"
+          required>
+
+      </label>
+
+      <label>
+
+        Nome do doador (opcional)
+
+        <input
+          id="nomeDoadorDoces"
+          type="text"
+          maxlength="150"
+          placeholder="Deixe em branco se anônimo">
+
+      </label>
+
+      <label>
+
+        <input
+          id="muralDoces"
+          type="checkbox">
+
+        Doador autoriza divulgar seu nome no mural.
+
+      </label>
+
+      <p id="avisoDoces"
+         style="color:#215B38;font-size:14px;">
+      </p>
+
+      <button
+        id="salvarDoces"
+        type="submit"
+        class="botao">
+
+        Registrar doação de doces
+
+      </button>
+
+      <p id="resultadoDoces"
+         role="status"
+         style="font-weight:bold;">
+      </p>
+
+    </form>
+
+  `;
+
+  document.getElementById('avisoDoces').textContent =
+    usuarioAtual.perfil === 'Administrador'
+      ? 'Os doces serão confirmados e adicionados ao estoque.'
+      : 'Os doces ficarão pendentes até a confirmação do administrador.';
+
+}
+
+
+// ENVIO DA DOAÇÃO DE DOCES
+
+async function enviarDoacaoDoces(event) {
+
+  event.preventDefault();
+
+  const formulario = document.getElementById('formDoces');
+
+  const botao = document.getElementById('salvarDoces');
+
+  const mensagem = document.getElementById('resultadoDoces');
+
+  if (botao.disabled) return;
+
+  const produto = document.getElementById('produtoDoces').value;
+
+  const embalagem = document.getElementById('embalagemDoces').value;
+
+  const quantidade = Number(
+    document.getElementById('quantidadeDoces').value
+  );
+
+  const nome = document
+    .getElementById('nomeDoadorDoces')
+    .value.trim();
+
+  const mural = document
+    .getElementById('muralDoces')
+    .checked;
+
+  mensagem.style.color = '#A51F24';
+
+  if (!produto || !embalagem) {
+
+    mensagem.textContent =
+      'Selecione o produto e a embalagem.';
+
+    return;
+
+  }
+
+  if (
+    !Number.isSafeInteger(quantidade) ||
+    quantidade < 1
+  ) {
+
+    mensagem.textContent =
+      'Informe uma quantidade válida.';
+
+    return;
+
+  }
+
+  if (mural && !nome) {
+
+    mensagem.textContent =
+      'Informe o nome autorizado para divulgação.';
+
+    return;
+
+  }
+
+  if (!formulario.dataset.idRegistro) {
+
+    formulario.dataset.idRegistro =
+      window.crypto.randomUUID();
+
+  }
+
+  botao.disabled = true;
+
+  mensagem.style.color = '#215B38';
+
+  mensagem.textContent = 'Registrando doação de doces...';
+
+  try {
+
+    const resultado = await chamarAPI(
+
+      'registrarDoces',
+
+      {
+        id: formulario.dataset.idRegistro,
+        produto: produto,
+        embalagem: embalagem,
+        quantidade: quantidade,
+        nome: nome,
+        mural: mural
+      }
+
+    );
+
+    if (!resultado.sucesso) {
+
+      throw new Error(
+        resultado.mensagem || 'Falha no registro.'
+      );
+
+    }
+
+    mensagem.style.color = '#215B38';
+
+    mensagem.textContent =
+      resultado.mensagem +
+      (resultado.status ? ' Status: ' + resultado.status : '');
+
+    formulario.reset();
+
+    delete formulario.dataset.idRegistro;
+
+  } catch (erro) {
+
+    mensagem.style.color = '#A51F24';
+
+    mensagem.textContent =
+      'Não foi possível confirmar o registro. Tente novamente sem alterar os dados.';
+
+  } finally {
+
+    botao.disabled = false;
+
+  }
+
+}
+
+  
+// CONSULTAR RECEBIMENTOS PENDENTES
+
+async function exibirPendencias() {
+
+  const conteudo =
+    document.getElementById('conteudoModulo');
+
+  if (usuarioAtual.perfil !== 'Administrador') {
+
+    conteudo.textContent = 'Acesso não autorizado.';
+
+    return;
+
+  }
+
+  conteudo.innerHTML = `
+
+    <p id="resumoPendencias"></p>
+
+    <div id="listaPendencias"
+         style="display:grid;gap:12px;">
+      Consultando recebimentos...
+    </div>
+
+    <button class="botao"
+            onclick="exibirPendencias()">
+      Atualizar lista
+    </button>
+
+  `;
+
+  const lista =
+    document.getElementById('listaPendencias');
+
+  const resumo =
+    document.getElementById('resumoPendencias');
+
+  try {
+
+    const [dinheiro, doces] = await Promise.all([
+
+      chamarAPI('consultarPendentes'),
+
+      chamarAPI('consultarDocesPendentes')
+
+    ]);
+
+    if (!dinheiro.sucesso || !doces.sucesso) {
+
+      throw new Error('Falha na consulta.');
+
+    }
+
+    const registrosDinheiro = dinheiro.registros;
+
+    const registrosDoces = doces.registros;
+
+    if (
+      !Array.isArray(registrosDinheiro) ||
+      !Array.isArray(registrosDoces)
+    ) {
+
+      throw new Error('Resposta inválida.');
+
+    }
+
+    lista.replaceChildren();
+
+    const total = Number(dinheiro.total || 0);
+
+    resumo.textContent =
+
+      'Dinheiro pendente: ' +
+
+      total.toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+      }) +
+
+      ' | Doações de doces pendentes: ' +
+
+      registrosDoces.length;
+
+    for (const registro of registrosDinheiro) {
+
+      criarCartaoPendente(
+        lista,
+        registro,
+        'dinheiro'
+      );
+
+    }
+
+    for (const registro of registrosDoces) {
+
+      criarCartaoPendente(
+        lista,
+        registro,
+        'doces'
+      );
+
+    }
+
+    if (
+      registrosDinheiro.length === 0 &&
+      registrosDoces.length === 0
+    ) {
+
+      lista.textContent =
+        'Nenhum recebimento pendente de confirmação.';
+
+    }
+
+  } catch (erro) {
+
+    lista.textContent =
+      'Não foi possível consultar os recebimentos.';
+
+  }
+
+}
+
+
+// CRIAR CARTÃO DE RECEBIMENTO
+
+function criarCartaoPendente(lista, registro, tipo) {
+
+  const cartao = document.createElement('div');
+
+  cartao.style.cssText =
+
+    'border:1px solid #E8BD63;' +
+    'border-radius:10px;' +
+    'padding:15px;' +
+    'text-align:left;' +
+    'background:#FFF5DF;' +
+    'color:#333;';
+
+  const titulo = document.createElement('h3');
+
+  if (tipo === 'dinheiro') {
+
+    titulo.textContent =
+
+      '💵 ' +
+
+      Number(registro.valor).toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+      });
+
+  } else {
+
+    titulo.textContent =
+
+      '🍬 ' +
+
+      registro.quantidade + ' × ' +
+
+      registro.embalagem + ' — ' +
+
+      registro.produto;
+
+  }
+
+  cartao.appendChild(titulo);
+
+  const informacoes = [
+
+    'Doador: ' + (registro.doador || registro.nome || 'Anônimo'),
+
+    'Organizador: ' + (registro.responsavel || 'Não informado'),
+
+    'Status: Pendente'
+
+  ];
+
+  for (const informacao of informacoes) {
+
+    const linha = document.createElement('p');
+
+    linha.textContent = informacao;
+
+    cartao.appendChild(linha);
+
+  }
+
+  const botao = document.createElement('button');
+
+  botao.className = 'botao';
+
+  botao.textContent = 'Confirmar recebimento';
+
+  botao.addEventListener('click', function () {
+
+    confirmarRecebimento(
+      registro.id,
+      tipo,
+      botao
+    );
+
+  });
+
+  cartao.appendChild(botao);
+
+  lista.appendChild(cartao);
+
+}
+
+
+// CONFIRMAR RECEBIMENTO
+
+async function confirmarRecebimento(id, tipo, botao) {
+
+  if (
+    !usuarioAtual ||
+    usuarioAtual.perfil !== 'Administrador' ||
+    botao.disabled
+  ) return;
+
+  const pergunta = tipo === 'dinheiro'
+
+    ? 'Confirma que recebeu fisicamente esse dinheiro?'
+
+    : 'Confirma que recebeu fisicamente esses doces?';
+
+  if (!window.confirm(pergunta)) return;
+
+  botao.disabled = true;
+
+  botao.textContent = 'Confirmando...';
+
+  try {
+
+    const acao = tipo === 'dinheiro'
+
+      ? 'confirmarDoacao'
+
+      : 'confirmarDoces';
+
+    const resultado = await chamarAPI(
+
+      acao,
+
+      { id: id }
+
+    );
+
+    if (!resultado.sucesso) {
+
+      throw new Error('Falha na confirmação.');
+
+    }
+
+    alert('Recebimento confirmado com sucesso!');
+
+    if (botao.isConnected) {
+
+      await exibirPendencias();
+
+    }
+
+  } catch (erro) {
+
+    alert(
+      'Não foi possível confirmar o recebimento. Atualize a lista antes de tentar novamente.'
+    );
+
+    botao.disabled = false;
+
+    botao.textContent = 'Confirmar recebimento';
+
+  }
+
+}
+
+
+// INICIALIZAÇÃO DO LOGIN GOOGLE OAUTH
+
+window.addEventListener('load', async function () {
+
+  const mensagem = document.getElementById('mensagem');
+
+  const botao = document.getElementById('entrarGoogle');
+
+  botao.disabled = true;
+
+  try {
+
+    const retorno = await receberRetornoOAuth();
+
+    if (!retorno) {
+
+      mensagem.style.color = '#215B38';
+
+      mensagem.textContent = 'Entre com sua conta Google.';
+
+      botao.disabled = false;
+
+    }
+
+  } catch (erro) {
+
+    falhaLoginOAuth();
+
+  }
+
+});
+
+
+</script>
+
+</body>
+</html>
