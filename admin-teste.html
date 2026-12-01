@@ -1220,11 +1220,17 @@ if (modulo === 'dinheiro') {
 
   exibirFormularioFinanceiro('rendimento');
 
+
 } else if (modulo === 'financeiro') {
 
   exibirResumoFinanceiro();
 
+} else if (modulo === 'kits') {
+
+  exibirFormularioKits();
+
 } else {
+
 
 
 
@@ -2634,6 +2640,155 @@ function cartaoFinanceiro(titulo, valor, cor) {
     </div>
 
   `;
+
+}
+
+  
+// FORMULÁRIO DE ATUALIZAÇÃO DE KITS
+
+function exibirFormularioKits() {
+
+  if (
+    !usuarioAtual ||
+    usuarioAtual.perfil !== 'Administrador'
+  ) return;
+
+  const conteudo =
+    document.getElementById('conteudoModulo');
+
+  conteudo.innerHTML = `
+
+    <form onsubmit="enviarKits(event)"
+          style="display:grid;gap:15px;text-align:left;">
+
+      <label>
+
+        Total de kits montados
+
+        <input
+          id="quantidadeKits"
+          type="number"
+          min="0"
+          step="1"
+          inputmode="numeric"
+          placeholder="0"
+          required>
+
+      </label>
+
+      <p style="color:#215B38;font-size:14px;">
+
+        Informe o total acumulado de kits montados,
+        e não somente a quantidade montada hoje.
+
+        Exemplo: se havia 100 kits e foram montados
+        mais 50, informe 150.
+
+      </p>
+
+      <button
+        id="salvarKits"
+        type="submit"
+        class="botao">
+
+        Atualizar total de kits
+
+      </button>
+
+      <p id="resultadoKits"
+         role="status"
+         style="font-weight:bold;">
+      </p>
+
+    </form>
+
+  `;
+
+}
+
+
+// ENVIO DA ATUALIZAÇÃO DE KITS
+
+async function enviarKits(event) {
+
+  event.preventDefault();
+
+  if (
+    !usuarioAtual ||
+    usuarioAtual.perfil !== 'Administrador'
+  ) return;
+
+  const campo =
+    document.getElementById('quantidadeKits');
+
+  const botao =
+    document.getElementById('salvarKits');
+
+  const mensagem =
+    document.getElementById('resultadoKits');
+
+  if (botao.disabled) return;
+
+  const quantidade = Number(campo.value);
+
+  if (
+    campo.value.trim() === '' ||
+    !Number.isSafeInteger(quantidade) ||
+    quantidade < 0
+  ) {
+
+    mensagem.style.color = '#A51F24';
+
+    mensagem.textContent =
+      'Informe uma quantidade válida.';
+
+    return;
+
+  }
+
+  if (!window.confirm(
+    'Confirma o total de ' + quantidade + ' kits montados?'
+  )) return;
+
+  botao.disabled = true;
+
+  mensagem.style.color = '#215B38';
+
+  mensagem.textContent = 'Atualizando kits...';
+
+  try {
+
+    const resultado = await chamarAPI(
+
+      'atualizarKits',
+
+      { quantidade: quantidade }
+
+    );
+
+    if (!resultado.sucesso) {
+
+      throw new Error('Falha na atualização.');
+
+    }
+
+    mensagem.style.color = '#215B38';
+
+    mensagem.textContent =
+      'Total atualizado: ' + quantidade + ' kits montados!';
+
+  } catch (erro) {
+
+    mensagem.style.color = '#A51F24';
+
+    mensagem.textContent =
+      'Não foi possível confirmar a atualização.';
+
+  } finally {
+
+    botao.disabled = false;
+
+  }
 
 }
 
