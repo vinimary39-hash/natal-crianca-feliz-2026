@@ -1240,9 +1240,14 @@ if (modulo === 'dinheiro') {
 
   exibirEstoque();
 
+
 } else if (modulo === 'meusRegistros') {
 
   exibirMeusRegistros();
+
+} else if (modulo === 'cancelamentos') {
+
+  exibirCancelamentos();
 
 } else {
 
@@ -3580,6 +3585,501 @@ function renderizarMeusRegistros_(lista, registros) {
     cartao.appendChild(data);
 
     lista.appendChild(cartao);
+
+  }
+
+}
+
+  
+// CONSULTA E CANCELAMENTO DE REGISTROS
+
+async function exibirCancelamentos() {
+
+  if (
+    !usuarioAtual ||
+    usuarioAtual.perfil !== 'Administrador'
+  ) return;
+
+  const conteudo =
+    document.getElementById('conteudoModulo');
+
+  conteudo.innerHTML = `
+
+    <p style="color:#A51F24;font-size:14px;">
+
+      Os registros cancelados permanecem no
+      histórico, mas deixam de ser contabilizados.
+
+    </p>
+
+    <div style="display:grid;gap:12px;text-align:left;">
+
+      <label>
+
+        Pesquisar registro
+
+        <input
+          id="pesquisaCancelamentos"
+          type="search"
+          placeholder="Doador, descrição ou responsável">
+
+      </label>
+
+      <label>
+
+        Tipo de registro
+
+        <select id="tipoCancelamentos">
+
+          <option value="">Todos os tipos</option>
+          <option>Dinheiro</option>
+          <option>Pix</option>
+          <option>Doces</option>
+          <option>Despesa</option>
+          <option>Rendimento</option>
+
+        </select>
+
+      </label>
+
+      <label>
+
+        Situação
+
+        <select id="statusCancelamentos">
+
+          <option value="">Todas as situações</option>
+          <option>Confirmado</option>
+          <option>Pendente</option>
+          <option>Cancelado</option>
+
+        </select>
+
+      </label>
+
+    </div>
+
+    <p id="totalCancelamentos"
+       style="margin:15px 0;font-weight:bold;">
+    </p>
+
+    <div id="listaCancelamentos">
+
+      Consultando registros...
+
+    </div>
+
+    <button
+      class="botao"
+      onclick="exibirCancelamentos()">
+
+      Atualizar registros
+
+    </button>
+
+  `;
+
+  const lista =
+    document.getElementById('listaCancelamentos');
+
+  const pesquisa =
+    document.getElementById('pesquisaCancelamentos');
+
+  const tipo =
+    document.getElementById('tipoCancelamentos');
+
+  const status =
+    document.getElementById('statusCancelamentos');
+
+  const total =
+    document.getElementById('totalCancelamentos');
+
+  try {
+
+    const resultado = await chamarAPI(
+      'consultarRegistrosAdmin'
+    );
+
+    if (!resultado.sucesso) {
+
+      throw new Error('Falha na consulta.');
+
+    }
+
+    const normalizar = valor =>
+
+      String(valor || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim();
+
+    const renderizar = () => {
+
+      const termo = normalizar(pesquisa.value);
+
+      const registros = resultado.registros.filter(r => {
+
+        const texto = normalizar([
+
+          r.descricao,
+          r.responsavel,
+          r.produto,
+          r.embalagem,
+          r.tipo,
+          r.id
+
+        ].join(' '));
+
+        return (
+
+          (!termo || texto.includes(termo)) &&
+
+          (!tipo.value || r.tipo === tipo.value) &&
+
+          (!status.value || r.status === status.value)
+
+        );
+
+      });
+
+      total.textContent =
+        registros.length + ' registro(s) encontrado(s)';
+
+      renderizarCancelamentos_(
+        lista,
+        registros
+      );
+
+    };
+
+    pesquisa.addEventListener('input', renderizar);
+
+    tipo.addEventListener('change', renderizar);
+
+    status.addEventListener('change', renderizar);
+
+    renderizar();
+
+  } catch (erro) {
+
+    lista.style.color = '#A51F24';
+
+    lista.textContent =
+      'Não foi possível consultar os registros.';
+
+  }
+
+}
+
+  
+// EXIBIR REGISTROS ADMINISTRATIVOS
+
+function renderizarCancelamentos_(lista, registros) {
+
+  lista.innerHTML = '';
+
+  if (registros.length === 0) {
+
+    lista.textContent =
+      'Nenhum registro encontrado.';
+
+    return;
+
+  }
+
+  const icones = {
+
+    Dinheiro: '💵',
+    Pix: '📲',
+    Doces: '🍬',
+    Despesa: '🧾',
+    Rendimento: '💰'
+
+  };
+
+  const cores = {
+
+    Confirmado: '#215B38',
+    Pendente: '#946200',
+    Cancelado: '#A51F24'
+
+  };
+
+  for (const registro of registros) {
+
+    const cartao = document.createElement('div');
+
+    cartao.style.cssText = `
+      background:#FFF5DF;
+      border:1px solid #E8BD63;
+      border-radius:10px;
+      padding:15px;
+      margin-bottom:12px;
+      text-align:left;
+      color:#333;
+    `;
+
+    const cabecalho = document.createElement('div');
+
+    cabecalho.style.cssText = `
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:8px;
+    `;
+
+    const titulo = document.createElement('strong');
+
+    titulo.textContent =
+      (icones[registro.tipo] || '📋') +
+      ' ' + registro.tipo;
+
+    const situacao = document.createElement('span');
+
+    situacao.textContent = registro.status;
+
+    situacao.style.cssText = `
+      background:${cores[registro.status] || '#666'};
+      color:white;
+      padding:5px 10px;
+      border-radius:6px;
+      font-size:12px;
+      font-weight:bold;
+    `;
+
+    cabecalho.appendChild(titulo);
+
+    cabecalho.appendChild(situacao);
+
+    cartao.appendChild(cabecalho);
+
+
+    // VALOR OU QUANTIDADE
+
+    const detalhe = document.createElement('p');
+
+    detalhe.style.cssText = `
+      font-size:20px;
+      font-weight:bold;
+      color:${registro.tipo === 'Despesa'
+        ? '#A51F24'
+        : '#215B38'};
+      margin:12px 0;
+    `;
+
+    if (registro.tipo === 'Doces') {
+
+      detalhe.textContent =
+
+        registro.quantidade + ' x ' +
+        registro.embalagem + ' - ' +
+        registro.produto;
+
+    } else {
+
+      detalhe.textContent = Number(registro.valor)
+        .toLocaleString('pt-BR', {
+
+          style: 'currency',
+          currency: 'BRL'
+
+        });
+
+    }
+
+    cartao.appendChild(detalhe);
+
+
+    // INFORMAÇÕES DO REGISTRO
+
+    const informacoes = [
+
+      registro.descricao,
+
+      'Responsável: ' + registro.responsavel,
+
+      new Date(registro.data).toLocaleString(
+        'pt-BR',
+        { timeZone: 'America/Sao_Paulo' }
+      )
+
+    ];
+
+    for (const informacao of informacoes) {
+
+      const texto = document.createElement('p');
+
+      texto.textContent = informacao;
+
+      texto.style.cssText = `
+        font-size:13px;
+        margin:8px 0;
+      `;
+
+      cartao.appendChild(texto);
+
+    }
+
+
+    // BOTÃO DE CANCELAMENTO
+
+    if (
+      registro.status === 'Confirmado' ||
+      registro.status === 'Pendente'
+    ) {
+
+      const botao = document.createElement('button');
+
+      botao.type = 'button';
+
+      botao.textContent = 'Cancelar registro';
+
+      botao.style.cssText = `
+        width:100%;
+        background:#A51F24;
+        color:white;
+        border:none;
+        padding:12px;
+        border-radius:8px;
+        font-weight:bold;
+        cursor:pointer;
+        margin-top:10px;
+      `;
+
+      botao.onclick = () =>
+
+        solicitarCancelamento_(registro, botao);
+
+      cartao.appendChild(botao);
+
+    }
+
+    lista.appendChild(cartao);
+
+  }
+
+}
+
+  
+// EXECUTAR CANCELAMENTO ADMINISTRATIVO
+
+async function solicitarCancelamento_(registro, botao) {
+
+  if (
+    !usuarioAtual ||
+    usuarioAtual.perfil !== 'Administrador'
+  ) return;
+
+  if (botao.disabled) return;
+
+  const motivo = window.prompt(
+
+    'Informe o motivo do cancelamento:'
+
+  );
+
+  if (motivo === null) return;
+
+  const justificativa = motivo.trim();
+
+  if (!justificativa) {
+
+    window.alert(
+      'O motivo do cancelamento é obrigatório.'
+    );
+
+    return;
+
+  }
+
+  let aviso =
+
+    'Confirma o cancelamento deste registro?\n\n' +
+
+    'Tipo: ' + registro.tipo + '\n' +
+
+    'Descrição: ' + registro.descricao + '\n' +
+
+    'Motivo: ' + justificativa;
+
+  if (registro.tipo === 'Despesa') {
+
+    aviso +=
+
+      '\n\nATENÇÃO: os doces comprados vinculados ' +
+
+      'a esta despesa também serão desconsiderados.';
+
+  }
+
+  aviso +=
+
+    '\n\nO registro permanecerá no histórico.';
+
+  if (!window.confirm(aviso)) return;
+
+  botao.disabled = true;
+
+  botao.textContent = 'Cancelando...';
+
+  try {
+
+    const doces =
+      registro.origem === 'DOACOES_DOCES';
+
+    const dados = {
+
+      id: registro.id,
+
+      tipo: registro.origem,
+
+      motivo: justificativa
+
+    };
+
+    const resultado = await chamarAPI(
+
+      doces
+        ? 'cancelarDoces'
+        : 'cancelarRegistro',
+
+      dados
+
+    );
+
+    if (!resultado.sucesso) {
+
+      throw new Error('Falha no cancelamento.');
+
+    }
+
+    window.alert(
+      'Registro cancelado com sucesso!'
+    );
+
+    if (botao.isConnected) {
+
+      await exibirCancelamentos();
+
+    }
+
+  } catch (erro) {
+
+    window.alert(
+
+      'Não foi possível confirmar o cancelamento. ' +
+
+      'Atualize a consulta antes de tentar novamente.'
+
+    );
+
+  } finally {
+
+    botao.disabled = false;
+
+    botao.textContent = 'Cancelar registro';
 
   }
 
