@@ -1225,11 +1225,17 @@ if (modulo === 'dinheiro') {
 
   exibirResumoFinanceiro();
 
+
 } else if (modulo === 'kits') {
 
   exibirFormularioKits();
 
+} else if (modulo === 'compras') {
+
+  exibirFormularioCompras();
+
 } else {
+
 
 
 
@@ -2783,6 +2789,312 @@ async function enviarKits(event) {
 
     mensagem.textContent =
       'Não foi possível confirmar a atualização.';
+
+  } finally {
+
+    botao.disabled = false;
+
+  }
+
+}
+
+  
+// FORMULÁRIO DE DOCES COMPRADOS
+
+async function exibirFormularioCompras() {
+
+  if (
+    !usuarioAtual ||
+    usuarioAtual.perfil !== 'Administrador'
+  ) return;
+
+  const conteudo =
+    document.getElementById('conteudoModulo');
+
+  conteudo.innerHTML = `
+
+    <form id="formCompras"
+          onsubmit="enviarCompraDoces(event)"
+          style="display:grid;gap:15px;text-align:left;">
+
+      <label>
+
+        Despesa vinculada
+
+        <select id="despesaCompra" required>
+          <option value="">
+            Carregando despesas...
+          </option>
+        </select>
+
+      </label>
+
+      <label>
+
+        Produto
+
+        <select id="produtoCompra" required>
+
+          <option value="">Selecione</option>
+          <option>Bala</option>
+          <option>Pirulito</option>
+          <option>Chiclete</option>
+          <option>Chocolate</option>
+          <option>Bombom</option>
+          <option>Paçoca</option>
+          <option>Outros</option>
+
+        </select>
+
+      </label>
+
+      <label>
+
+        Embalagem
+
+        <select id="embalagemCompra" required>
+
+          <option value="">Selecione</option>
+          <option>Pacote</option>
+          <option>Caixa</option>
+          <option>Unidade</option>
+          <option>Saco</option>
+
+        </select>
+
+      </label>
+
+      <label>
+
+        Quantidade
+
+        <input
+          id="quantidadeCompra"
+          type="number"
+          min="1"
+          step="1"
+          inputmode="numeric"
+          required>
+
+      </label>
+
+      <p style="color:#215B38;font-size:14px;">
+
+        Os doces serão adicionados ao estoque.
+        O valor da despesa não será descontado novamente.
+
+      </p>
+
+      <button
+        id="salvarCompra"
+        type="submit"
+        class="botao"
+        disabled>
+
+        Registrar doces comprados
+
+      </button>
+
+      <p id="resultadoCompra"
+         role="status"
+         style="font-weight:bold;">
+      </p>
+
+    </form>
+
+  `;
+
+  const seletor =
+    document.getElementById('despesaCompra');
+
+  const botao =
+    document.getElementById('salvarCompra');
+
+  const mensagem =
+    document.getElementById('resultadoCompra');
+
+  try {
+
+    const resultado = await chamarAPI(
+      'consultarDespesasCompras'
+    );
+
+    if (!resultado.sucesso) {
+
+      throw new Error('Falha na consulta.');
+
+    }
+
+    seletor.innerHTML = '';
+
+    seletor.add(
+      new Option('Selecione a despesa', '')
+    );
+
+    for (const despesa of resultado.registros) {
+
+      const valor = Number(despesa.valor)
+        .toLocaleString('pt-BR', {
+          style: 'currency',
+          currency: 'BRL'
+        });
+
+      const data = new Date(despesa.data)
+        .toLocaleDateString('pt-BR');
+
+      seletor.add(
+
+        new Option(
+
+          data + ' - ' +
+          despesa.descricao + ' - ' +
+          valor,
+
+          despesa.id
+
+        )
+
+      );
+
+    }
+
+    if (resultado.registros.length === 0) {
+
+      mensagem.textContent =
+        'Registre uma despesa antes de adicionar os doces.';
+
+      return;
+
+    }
+
+    botao.disabled = false;
+
+  } catch (erro) {
+
+    mensagem.style.color = '#A51F24';
+
+    mensagem.textContent =
+      'Não foi possível consultar as despesas.';
+
+  }
+
+}
+
+
+// ENVIO DOS DOCES COMPRADOS
+
+async function enviarCompraDoces(event) {
+
+  event.preventDefault();
+
+  if (
+    !usuarioAtual ||
+    usuarioAtual.perfil !== 'Administrador'
+  ) return;
+
+  const formulario =
+    document.getElementById('formCompras');
+
+  const botao =
+    document.getElementById('salvarCompra');
+
+  const mensagem =
+    document.getElementById('resultadoCompra');
+
+  if (botao.disabled) return;
+
+  const idDespesa =
+    document.getElementById('despesaCompra').value;
+
+  const produto =
+    document.getElementById('produtoCompra').value;
+
+  const embalagem =
+    document.getElementById('embalagemCompra').value;
+
+  const quantidade = Number(
+    document.getElementById('quantidadeCompra').value
+  );
+
+  mensagem.style.color = '#A51F24';
+
+  if (!idDespesa || !produto || !embalagem) {
+
+    mensagem.textContent =
+      'Preencha todos os campos.';
+
+    return;
+
+  }
+
+  if (
+    !Number.isSafeInteger(quantidade) ||
+    quantidade <= 0
+  ) {
+
+    mensagem.textContent =
+      'Informe uma quantidade válida.';
+
+    return;
+
+  }
+
+  if (!formulario.dataset.idRegistro) {
+
+    formulario.dataset.idRegistro =
+      window.crypto.randomUUID();
+
+  }
+
+  const dados = {
+
+    id: formulario.dataset.idRegistro,
+    idDespesa: idDespesa,
+    produto: produto,
+    embalagem: embalagem,
+    quantidade: quantidade
+
+  };
+
+  botao.disabled = true;
+
+  mensagem.style.color = '#215B38';
+
+  mensagem.textContent = 'Registrando compra...';
+
+  try {
+
+    const resultado = await chamarAPI(
+      'registrarCompraDoces',
+      dados
+    );
+
+    if (!resultado.sucesso) {
+
+      throw new Error('Falha no registro.');
+
+    }
+
+    mensagem.style.color = '#215B38';
+
+    mensagem.textContent =
+      resultado.mensagem ||
+      'Doces comprados registrados!';
+
+    formulario.reset();
+
+    document.getElementById('despesaCompra')
+      .value = idDespesa;
+
+    delete formulario.dataset.idRegistro;
+
+  } catch (erro) {
+
+    mensagem.style.color = '#A51F24';
+
+    mensagem.textContent =
+      'Não foi possível confirmar o registro. ' +
+      'Tente novamente sem alterar os dados.';
 
   } finally {
 
