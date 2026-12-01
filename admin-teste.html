@@ -3633,10 +3633,12 @@ async function exibirCancelamentos() {
 
           <option value="">Todos os tipos</option>
           <option>Dinheiro</option>
-          <option>Pix</option>
+          <option>Pix</option>          
           <option>Doces</option>
+          <option>Compra</option>
           <option>Despesa</option>
           <option>Rendimento</option>
+
 
         </select>
 
@@ -3792,7 +3794,8 @@ function renderizarCancelamentos_(lista, registros) {
 
     Dinheiro: '💵',
     Pix: '📲',
-    Doces: '🍬',
+    Doces: '🍬'
+    Compra: '🛒',
     Despesa: '🧾',
     Rendimento: '💰'
 
@@ -3869,7 +3872,12 @@ function renderizarCancelamentos_(lista, registros) {
       margin:12px 0;
     `;
 
-    if (registro.tipo === 'Doces') {
+    
+if (
+  registro.tipo === 'Doces' ||
+  registro.tipo === 'Compra'
+) {
+
 
       detalhe.textContent =
 
@@ -4039,15 +4047,23 @@ async function solicitarCancelamento_(registro, botao) {
 
     };
 
-    const resultado = await chamarAPI(
+    
+const resultado = await chamarAPI(
 
-      doces
-        ? 'cancelarDoces'
-        : 'cancelarRegistro',
+  registro.origem === 'ESTOQUE'
 
-      dados
+    ? 'cancelarCompraDoces'
 
-    );
+    : doces
+
+      ? 'cancelarDoces'
+
+      : 'cancelarRegistro',
+
+  dados
+
+);
+
 
     if (!resultado.sucesso) {
 
