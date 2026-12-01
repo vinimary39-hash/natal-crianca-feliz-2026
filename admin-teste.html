@@ -1215,11 +1215,17 @@ if (modulo === 'dinheiro') {
 
   exibirFormularioFinanceiro('despesa');
 
+
 } else if (modulo === 'rendimentos') {
 
   exibirFormularioFinanceiro('rendimento');
 
+} else if (modulo === 'financeiro') {
+
+  exibirResumoFinanceiro();
+
 } else {
+
 
 
 
@@ -2446,6 +2452,188 @@ async function enviarFinanceiro(event, tipo) {
     botao.disabled = false;
 
   }
+
+}
+
+  
+// RESUMO FINANCEIRO
+
+async function exibirResumoFinanceiro() {
+
+  if (
+    !usuarioAtual ||
+    usuarioAtual.perfil !== 'Administrador'
+  ) return;
+
+  const conteudo =
+    document.getElementById('conteudoModulo');
+
+  conteudo.innerHTML = `
+    <div id="painelFinanceiro">
+      Consultando informações financeiras...
+    </div>
+  `;
+
+  const painel =
+    document.getElementById('painelFinanceiro');
+
+  try {
+
+    const resultado = await chamarAPI(
+      'consultarFinanceiro'
+    );
+
+    if (!resultado.sucesso) {
+
+      throw new Error('Falha na consulta.');
+
+    }
+
+    const moeda = valor => {
+
+      const numero = Number(valor);
+
+      if (!Number.isFinite(numero)) {
+        throw new Error('Valor financeiro inválido.');
+      }
+
+      return numero.toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+      });
+
+    };
+
+    painel.innerHTML = `
+
+      <div style="
+        background:#215B38;
+        color:white;
+        padding:25px;
+        border-radius:12px;
+        margin-bottom:15px;
+        text-align:center;">
+
+        <p>Saldo disponível</p>
+
+        <strong style="font-size:32px;">
+          ${moeda(resultado.saldo)}
+        </strong>
+
+      </div>
+
+      <div style="
+        display:grid;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:12px;">
+
+        ${cartaoFinanceiro(
+          '💵 Dinheiro',
+          moeda(resultado.dinheiro),
+          '#215B38'
+        )}
+
+        ${cartaoFinanceiro(
+          '📲 Pix',
+          moeda(resultado.pix),
+          '#215B38'
+        )}
+
+        ${cartaoFinanceiro(
+          '🎁 Total arrecadado',
+          moeda(resultado.arrecadacao),
+          '#215B38'
+        )}
+
+        ${cartaoFinanceiro(
+          '💰 Rendimentos',
+          moeda(resultado.rendimentos),
+          '#215B38'
+        )}
+
+        ${cartaoFinanceiro(
+          '🧾 Despesas',
+          moeda(resultado.despesas),
+          '#A51F24'
+        )}
+
+        ${cartaoFinanceiro(
+          '📋 Dinheiro pendente',
+          moeda(resultado.dinheiroPendente),
+          '#946200'
+        )}
+
+      </div>
+
+      <p style="margin:20px 0;">
+
+        Doações confirmadas:
+        <strong>
+          ${Number(resultado.quantidadeDoacoes)}
+        </strong>
+
+      </p>
+
+      <button
+        class="botao"
+        style="
+          background:#215B38;
+          color:white;
+          border:none;
+          padding:14px;
+          border-radius:8px;
+          font-weight:bold;"
+        onclick="exibirResumoFinanceiro()">
+
+        Atualizar resumo
+
+      </button>
+
+    `;
+
+  } catch (erro) {
+
+    painel.textContent =
+      'Não foi possível consultar o resumo financeiro.';
+
+  }
+
+}
+
+
+// CARTÕES DO RESUMO FINANCEIRO
+
+function cartaoFinanceiro(titulo, valor, cor) {
+
+  return `
+
+    <div style="
+      background:#FFF5DF;
+      border:1px solid #E8BD63;
+      border-radius:10px;
+      padding:15px 8px;
+      text-align:center;">
+
+      <p style="
+        color:#333;
+        font-size:13px;
+        margin-bottom:8px;">
+
+        ${titulo}
+
+      </p>
+
+      <strong style="
+        color:${cor};
+        font-size:20px;">
+
+        ${valor}
+
+      </strong>
+
+    </div>
+
+  `;
 
 }
 
