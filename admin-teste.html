@@ -1230,9 +1230,14 @@ if (modulo === 'dinheiro') {
 
   exibirFormularioKits();
 
+
 } else if (modulo === 'compras') {
 
   exibirFormularioCompras();
+
+} else if (modulo === 'estoque') {
+
+  exibirEstoque();
 
 } else {
 
@@ -3099,6 +3104,171 @@ async function enviarCompraDoces(event) {
   } finally {
 
     botao.disabled = false;
+
+  }
+
+}
+
+  
+// CONSULTA DE ESTOQUE
+
+async function exibirEstoque() {
+
+  if (
+    !usuarioAtual ||
+    usuarioAtual.perfil !== 'Administrador'
+  ) return;
+
+  const conteudo =
+    document.getElementById('conteudoModulo');
+
+  conteudo.innerHTML = `
+
+    <p style="color:#215B38;font-size:14px;">
+
+      Total acumulado de doces recebidos
+      por doações e compras da campanha.
+
+    </p>
+
+    <div id="painelEstoque"
+         style="overflow-x:auto;">
+
+      Consultando estoque...
+
+    </div>
+
+    <button
+      class="botao"
+      style="
+        background:#215B38;
+        color:white;
+        border:none;
+        padding:14px;
+        border-radius:8px;
+        font-weight:bold;
+        margin-top:20px;"
+      onclick="exibirEstoque()">
+
+      Atualizar estoque
+
+    </button>
+
+  `;
+
+  const painel =
+    document.getElementById('painelEstoque');
+
+  try {
+
+    const resultado = await chamarAPI(
+      'consultarEstoque'
+    );
+
+    if (!resultado.sucesso) {
+
+      throw new Error('Falha na consulta.');
+
+    }
+
+    if (resultado.registros.length === 0) {
+
+      painel.textContent =
+        'Nenhum doce registrado no estoque.';
+
+      return;
+
+    }
+
+    painel.innerHTML = `
+
+      <table style="
+        width:100%;
+        border-collapse:collapse;
+        font-size:13px;
+        color:#333;">
+
+        <thead style="
+          background:#215B38;
+          color:white;">
+
+          <tr>
+
+            <th style="padding:10px;">Produto</th>
+            <th style="padding:10px;">Embalagem</th>
+            <th style="padding:10px;">Doação</th>
+            <th style="padding:10px;">Compra</th>
+            <th style="padding:10px;">Total</th>
+
+          </tr>
+
+        </thead>
+
+        <tbody id="linhasEstoque"></tbody>
+
+      </table>
+
+    `;
+
+    const corpo =
+      painel.querySelector('#linhasEstoque');
+
+    resultado.registros.forEach((item, indice) => {
+
+      const linha = document.createElement('tr');
+
+      linha.style.background =
+        indice % 2 === 0
+          ? '#FFF5DF'
+          : '#FFFFFF';
+
+      const valores = [
+
+        item.produto,
+        item.embalagem,
+        item.doacoes,
+        item.compras,
+        item.total
+
+      ];
+
+      valores.forEach((valor, coluna) => {
+
+        const celula =
+          document.createElement('td');
+
+        celula.textContent = String(valor);
+
+        celula.style.padding = '12px 8px';
+
+        celula.style.borderBottom =
+          '1px solid #E8BD63';
+
+        celula.style.textAlign =
+          coluna >= 2 ? 'center' : 'left';
+
+        if (coluna === 4) {
+
+          celula.style.fontWeight = 'bold';
+
+          celula.style.color = '#215B38';
+
+        }
+
+        linha.appendChild(celula);
+
+      });
+
+      corpo.appendChild(linha);
+
+    });
+
+  } catch (erro) {
+
+    painel.style.color = '#A51F24';
+
+    painel.textContent =
+      'Não foi possível consultar o estoque.';
 
   }
 
