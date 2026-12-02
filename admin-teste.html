@@ -1250,14 +1250,16 @@ if (modulo === 'dinheiro') {
 
   exibirCancelamentos();
 
+
 } else if (modulo === 'auditoria') {
 
   exibirAuditoria();
 
+} else if (modulo === 'publicarFoto') {
+
+  exibirFormularioFoto();
+
 } else {
-
-
-
 
 
 
@@ -4397,6 +4399,527 @@ function renderizarAuditoria_(lista, registros) {
     }
 
     lista.appendChild(cartao);
+
+  }
+
+}
+
+  
+// FORMULÁRIO DE PUBLICAÇÃO DE FOTOS
+
+function exibirFormularioFoto() {
+
+  if (!usuarioAtual || !tokenSessao) return;
+
+  const conteudo =
+    document.getElementById('conteudoModulo');
+
+  conteudo.innerHTML = `
+
+    <p style="color:#215B38;font-size:14px;">
+      Compartilhe os momentos da nossa campanha.
+    </p>
+
+    <form id="formPublicarFoto"
+          onsubmit="enviarFoto(event)"
+          style="display:grid;gap:15px;text-align:left;">
+
+      <label>
+
+        Selecionar foto
+
+        <input
+          id="arquivoFoto"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onchange="prepararFoto(event)"
+          required>
+
+      </label>
+
+      <div style="text-align:center;">
+
+        <img
+          id="previaFoto"
+          alt="Prévia da publicação"
+          style="
+            display:none;
+            max-width:100%;
+            max-height:350px;
+            border-radius:10px;
+            border:1px solid #E8BD63;">
+
+        <p id="informacaoFoto"
+           style="font-size:12px;color:#215B38;">
+        </p>
+
+      </div>
+
+      <label>
+
+        Legenda da publicação
+
+        <textarea
+          id="legendaFoto"
+          rows="3"
+          maxlength="300"
+          placeholder="Mais uma doação recebida!"
+          required></textarea>
+
+      </label>
+
+      <label>
+
+        Nome do doador (opcional)
+
+        <input
+          id="doadorFoto"
+          type="text"
+          maxlength="150"
+          placeholder="Nome do colaborador">
+
+      </label>
+
+      <label>
+
+        <input
+          id="autorizaNomeFoto"
+          type="checkbox">
+
+        O doador autorizou a divulgação do seu nome.
+
+      </label>
+
+      <label>
+
+        <input
+          id="autorizaImagemFoto"
+          type="checkbox"
+          required>
+
+        Confirmo que possuo autorização para
+        divulgar esta imagem.
+
+      </label>
+
+      <p style="
+        background:#FFF5DF;
+        border:1px solid #E8BD63;
+        padding:12px;
+        border-radius:8px;
+        font-size:13px;
+        color:#A51F24;">
+
+        ATENÇÃO: esta foto será publicada diretamente
+        no site da campanha. Não divulgue imagens
+        de crianças sem autorização dos responsáveis
+        legais, documentos ou informações pessoais.
+
+        Não inclua nomes na legenda sem autorização.
+
+      </p>
+
+      <button
+        id="botaoPublicarFoto"
+        type="submit"
+        class="botao"
+        disabled
+        style="
+          background:#215B38;
+          color:white;
+          border:none;
+          padding:14px;
+          border-radius:8px;
+          font-weight:bold;">
+
+        Publicar foto
+
+      </button>
+
+      <p id="resultadoFoto"
+         role="status"
+         style="font-weight:bold;">
+      </p>
+
+    </form>
+
+  `;
+
+}
+
+  
+// PREPARAR E COMPACTAR IMAGEM
+
+async function prepararFoto(event) {
+
+  const campo = event.target;
+
+  const arquivo = campo.files[0];
+
+  const formulario =
+    document.getElementById('formPublicarFoto');
+
+  const previa =
+    document.getElementById('previaFoto');
+
+  const informacao =
+    document.getElementById('informacaoFoto');
+
+  const botao =
+    document.getElementById('botaoPublicarFoto');
+
+  const mensagem =
+    document.getElementById('resultadoFoto');
+
+  botao.disabled = true;
+
+  previa.style.display = 'none';
+
+  previa.removeAttribute('src');
+
+  informacao.textContent = '';
+
+  mensagem.textContent = '';
+
+  delete formulario.dataset.imagem;
+
+  delete formulario.dataset.idRegistro;
+
+  const processamento = crypto.randomUUID();
+
+  formulario.dataset.processamento = processamento;
+
+  if (!arquivo) return;
+
+  let urlTemporaria;
+
+  try {
+
+    const formatos = [
+      'image/jpeg',
+      'image/png',
+      'image/webp'
+    ];
+
+    if (!formatos.includes(arquivo.type)) {
+
+      throw new Error(
+        'Selecione uma imagem JPG, PNG ou WEBP.'
+      );
+
+    }
+
+    if (arquivo.size > 20 * 1024 * 1024) {
+
+      throw new Error(
+        'A imagem original deve ter até 20 MB.'
+      );
+
+    }
+
+    informacao.textContent =
+      'Preparando imagem...';
+
+    urlTemporaria = URL.createObjectURL(arquivo);
+
+    const imagem = new Image();
+
+    imagem.src = urlTemporaria;
+
+    await imagem.decode();
+
+    const limite = 1600;
+
+    const escala = Math.min(
+
+      1,
+
+      limite / Math.max(
+        imagem.width,
+        imagem.height
+      )
+
+    );
+
+    const canvas = document.createElement('canvas');
+
+    canvas.width = Math.max(
+      1, Math.round(imagem.width * escala)
+    );
+
+    canvas.height = Math.max(
+      1, Math.round(imagem.height * escala)
+    );
+
+    const contexto = canvas.getContext('2d');
+
+    contexto.fillStyle = '#FFFFFF';
+
+    contexto.fillRect(
+      0, 0, canvas.width, canvas.height
+    );
+
+    contexto.drawImage(
+      imagem,
+      0,
+      0,
+      canvas.width,
+      canvas.height
+    );
+
+    let qualidade = 0.85;
+
+    let resultado;
+
+    let tamanho;
+
+    do {
+
+      resultado = canvas.toDataURL(
+        'image/jpeg',
+        qualidade
+      );
+
+      tamanho = Math.floor(
+
+        resultado.split(',')[1].length * 3 / 4
+
+      );
+
+      qualidade -= 0.10;
+
+    } while (
+
+      tamanho > 2 * 1024 * 1024 &&
+      qualidade >= 0.25
+
+    );
+
+    if (tamanho > 2 * 1024 * 1024) {
+
+      throw new Error(
+        'Não foi possível compactar a imagem.'
+      );
+
+    }
+
+    if (
+      !formulario.isConnected ||
+      formulario.dataset.processamento !== processamento
+    ) return;
+
+    formulario.dataset.imagem =
+      resultado.split(',')[1];
+
+    formulario.dataset.idRegistro =
+      crypto.randomUUID();
+
+    previa.src = resultado;
+
+    previa.style.display = 'inline-block';
+
+    informacao.textContent =
+
+      'Original: ' +
+
+      (arquivo.size / 1024).toFixed(0) +
+
+      ' KB | Compactada: ' +
+
+      (tamanho / 1024).toFixed(0) +
+
+      ' KB';
+
+    botao.disabled = false;
+
+  } catch (erro) {
+
+    if (
+      formulario.dataset.processamento !== processamento
+    ) return;
+
+    informacao.textContent = erro.message;
+
+    campo.value = '';
+
+    botao.disabled = true;
+
+  } finally {
+
+    if (urlTemporaria) {
+
+      URL.revokeObjectURL(urlTemporaria);
+
+    }
+
+  }
+
+}
+
+  
+// ENVIAR FOTO PARA PUBLICAÇÃO
+
+async function enviarFoto(event) {
+
+  event.preventDefault();
+
+  if (!usuarioAtual || !tokenSessao) return;
+
+  const formulario = event.target;
+
+  const botao =
+    document.getElementById('botaoPublicarFoto');
+
+  const mensagem =
+    document.getElementById('resultadoFoto');
+
+  if (botao.disabled) return;
+
+  const legenda =
+    document.getElementById('legendaFoto')
+      .value.trim();
+
+  const doador =
+    document.getElementById('doadorFoto')
+      .value.trim();
+
+  const autorizaImagem =
+    document.getElementById('autorizaImagemFoto')
+      .checked;
+
+  const autorizaNome =
+    document.getElementById('autorizaNomeFoto')
+      .checked;
+
+  mensagem.style.color = '#A51F24';
+
+  if (!formulario.dataset.imagem) {
+
+    mensagem.textContent =
+      'Selecione uma foto.';
+
+    return;
+
+  }
+
+  if (!legenda) {
+
+    mensagem.textContent =
+      'Informe uma legenda.';
+
+    return;
+
+  }
+
+  if (!autorizaImagem) {
+
+    mensagem.textContent =
+      'A autorização de imagem é obrigatória.';
+
+    return;
+
+  }
+
+  if (!window.confirm(
+
+    'Confirma a publicação pública desta foto?'
+
+  )) return;
+
+  const dados = {
+
+    id: formulario.dataset.idRegistro,
+
+    imagem: formulario.dataset.imagem,
+
+    mime: 'image/jpeg',
+
+    legenda: legenda,
+
+    doador: autorizaNome ? doador : '',
+
+    autorizacaoImagem: autorizaImagem,
+
+    autorizacaoNome: autorizaNome
+
+  };
+
+  const campos = Array.from(
+    formulario.querySelectorAll(
+      'input, textarea, button'
+    )
+  );
+
+  campos.forEach(campo => {
+
+    campo.disabled = true;
+
+  });
+
+  mensagem.style.color = '#215B38';
+
+  mensagem.textContent =
+    'Enviando e publicando foto...';
+
+  try {
+
+    const resultado = await chamarAPI(
+
+      'publicarFoto',
+
+      dados
+
+    );
+
+    if (!resultado.sucesso) {
+
+      throw new Error('Falha na publicação.');
+
+    }
+
+    formulario.reset();
+
+    delete formulario.dataset.imagem;
+
+    delete formulario.dataset.idRegistro;
+
+    const previa =
+      formulario.querySelector('#previaFoto');
+
+    previa.style.display = 'none';
+
+    previa.removeAttribute('src');
+
+    formulario.querySelector(
+      '#informacaoFoto'
+    ).textContent = '';
+
+    mensagem.style.color = '#215B38';
+
+    mensagem.textContent =
+      resultado.mensagem ||
+      'Foto publicada com sucesso!';
+
+  } catch (erro) {
+
+    mensagem.style.color = '#A51F24';
+
+    mensagem.textContent =
+
+      'Não foi possível confirmar a publicação. ' +
+
+      'Tente novamente sem alterar os dados.';
+
+  } finally {
+
+    campos.forEach(campo => {
+
+      campo.disabled = false;
+
+    });
+
+    botao.disabled =
+      !formulario.dataset.imagem;
 
   }
 
