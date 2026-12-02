@@ -1245,9 +1245,14 @@ if (modulo === 'dinheiro') {
 
   exibirMeusRegistros();
 
+
 } else if (modulo === 'cancelamentos') {
 
   exibirCancelamentos();
+
+} else if (modulo === 'auditoria') {
+
+  exibirAuditoria();
 
 } else {
 
@@ -4096,6 +4101,302 @@ const resultado = await chamarAPI(
     botao.disabled = false;
 
     botao.textContent = 'Cancelar registro';
+
+  }
+
+}
+
+  
+// HISTÓRICO DE ATIVIDADES
+
+async function exibirAuditoria() {
+
+  if (
+    !usuarioAtual ||
+    usuarioAtual.perfil !== 'Administrador'
+  ) return;
+
+  const conteudo =
+    document.getElementById('conteudoModulo');
+
+  conteudo.innerHTML = `
+
+    <p style="color:#215B38;font-size:14px;">
+      Acompanhe todas as operações realizadas
+      no sistema da campanha.
+    </p>
+
+    <div style="display:grid;gap:12px;text-align:left;">
+
+      <label>
+        Pesquisar atividade
+        <input
+          id="pesquisaAuditoria"
+          type="search"
+          placeholder="Responsável, ação ou justificativa">
+      </label>
+
+      <label>
+        Tipo de operação
+        <select id="acaoAuditoria">
+          <option value="">Todas as operações</option>
+        </select>
+      </label>
+
+      <label>
+        Data inicial
+        <input id="inicioAuditoria" type="date">
+      </label>
+
+      <label>
+        Data final
+        <input id="fimAuditoria" type="date">
+      </label>
+
+    </div>
+
+    <p id="totalAuditoria"
+       style="margin:15px 0;font-weight:bold;">
+    </p>
+
+    <div id="listaAuditoria">
+      Consultando histórico...
+    </div>
+
+    <button
+      class="botao"
+      style="
+        background:#215B38;
+        color:white;
+        border:none;
+        padding:14px;
+        border-radius:8px;
+        font-weight:bold;
+        margin-top:15px;"
+      onclick="exibirAuditoria()">
+
+      Atualizar histórico
+
+    </button>
+
+  `;
+
+  const lista =
+    document.getElementById('listaAuditoria');
+
+  const pesquisa =
+    document.getElementById('pesquisaAuditoria');
+
+  const acao =
+    document.getElementById('acaoAuditoria');
+
+  const inicio =
+    document.getElementById('inicioAuditoria');
+
+  const fim =
+    document.getElementById('fimAuditoria');
+
+  const total =
+    document.getElementById('totalAuditoria');
+
+  try {
+
+    const resultado = await chamarAPI(
+      'consultarAuditoria'
+    );
+
+    if (!resultado.sucesso) {
+
+      throw new Error('Falha na consulta.');
+
+    }
+
+    for (const operacao of resultado.acoes) {
+
+      const opcao = document.createElement('option');
+
+      opcao.value = operacao;
+
+      opcao.textContent =
+        operacao.replace(/_/g, ' ');
+
+      acao.appendChild(opcao);
+
+    }
+
+    const normalizar = valor =>
+
+      String(valor || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim();
+
+    const renderizar = () => {
+
+      const termo = normalizar(pesquisa.value);
+
+      if (
+        inicio.value &&
+        fim.value &&
+        inicio.value > fim.value
+      ) {
+
+        total.textContent = '';
+
+        lista.textContent =
+          'A data inicial deve ser anterior ou igual à final.';
+
+        return;
+
+      }
+
+      const registros = resultado.registros.filter(r => {
+
+        const texto = normalizar([
+
+          r.responsavel,
+          r.email,
+          r.acao,
+          r.acao.replace(/_/g, ' '),
+          r.referencia,
+          r.motivo
+
+        ].join(' '));
+
+        const data = new Intl.DateTimeFormat('sv-SE', {
+          timeZone: 'America/Sao_Paulo',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).format(new Date(r.data));
+
+        return (
+
+          (!termo || texto.includes(termo)) &&
+
+          (!acao.value || r.acao === acao.value) &&
+
+          (!inicio.value || data >= inicio.value) &&
+
+          (!fim.value || data <= fim.value)
+
+        );
+
+      });
+
+      total.textContent =
+        registros.length + ' atividade(s) encontrada(s)';
+
+      renderizarAuditoria_(lista, registros);
+
+    };
+
+    pesquisa.addEventListener('input', renderizar);
+
+    acao.addEventListener('change', renderizar);
+
+    inicio.addEventListener('change', renderizar);
+
+    fim.addEventListener('change', renderizar);
+
+    renderizar();
+
+  } catch (erro) {
+
+    lista.style.color = '#A51F24';
+
+    lista.textContent =
+      'Não foi possível consultar o histórico.';
+
+  }
+
+}
+
+  
+// EXIBIR ATIVIDADES DA AUDITORIA
+
+function renderizarAuditoria_(lista, registros) {
+
+  lista.innerHTML = '';
+
+  if (registros.length === 0) {
+
+    lista.textContent =
+      'Nenhuma atividade encontrada.';
+
+    return;
+
+  }
+
+  for (const registro of registros) {
+
+    const cancelamento =
+      registro.acao.startsWith('CANCELAR');
+
+    const cor = cancelamento
+      ? '#A51F24'
+      : '#215B38';
+
+    const cartao = document.createElement('div');
+
+    cartao.style.cssText = `
+      background:#FFF5DF;
+      border:1px solid #E8BD63;
+      border-left:5px solid ${cor};
+      border-radius:10px;
+      padding:15px;
+      margin-bottom:12px;
+      text-align:left;
+      color:#333;
+    `;
+
+    const titulo = document.createElement('strong');
+
+    titulo.textContent =
+
+      (cancelamento ? '❌ ' : '📋 ') +
+
+      registro.acao.replace(/_/g, ' ');
+
+    titulo.style.color = cor;
+
+    cartao.appendChild(titulo);
+
+    const informacoes = [
+
+      'Data: ' + new Date(registro.data)
+        .toLocaleString('pt-BR', {
+          timeZone: 'America/Sao_Paulo'
+        }),
+
+      'Responsável: ' + registro.responsavel,
+
+      'E-mail: ' + registro.email,
+
+      'Detalhes: ' + registro.motivo,
+
+      'Referência: ' + registro.referencia
+
+    ];
+
+    for (const informacao of informacoes) {
+
+      const texto = document.createElement('p');
+
+      texto.textContent = informacao;
+
+      texto.style.cssText = `
+        font-size:13px;
+        margin:8px 0;
+        overflow-wrap:anywhere;
+      `;
+
+      cartao.appendChild(texto);
+
+    }
+
+    lista.appendChild(cartao);
 
   }
 
