@@ -1255,13 +1255,16 @@ if (modulo === 'dinheiro') {
 
   exibirAuditoria();
 
+
 } else if (modulo === 'publicarFoto') {
 
   exibirFormularioFoto();
 
+} else if (modulo === 'gerenciarFotos') {
+
+  exibirGerenciamentoFotos();
+
 } else {
-
-
 
 
   document.getElementById('conteudoModulo').textContent =
@@ -4920,6 +4923,421 @@ async function enviarFoto(event) {
 
     botao.disabled =
       !formulario.dataset.imagem;
+
+  }
+
+}
+
+  
+// GERENCIAMENTO DE PUBLICAÇÕES
+
+async function exibirGerenciamentoFotos() {
+
+  if (
+    !usuarioAtual ||
+    usuarioAtual.perfil !== 'Administrador'
+  ) return;
+
+  const conteudo =
+    document.getElementById('conteudoModulo');
+
+  conteudo.innerHTML = `
+
+    <p style="color:#215B38;font-size:14px;">
+      Consulte e gerencie as fotos publicadas
+      na campanha.
+    </p>
+
+    <div id="resumoFotos"
+         style="display:grid;
+                grid-template-columns:repeat(3,1fr);
+                gap:8px;
+                margin:15px 0;">
+    </div>
+
+    <label>
+
+      Filtrar por situação
+
+      <select id="filtroFotos">
+
+        <option value="">Todas as publicações</option>
+
+        <option value="Publicado">Publicadas</option>
+
+        <option value="Removido">Removidas</option>
+
+      </select>
+
+    </label>
+
+    <p id="totalFotos"
+       style="font-weight:bold;margin:15px 0;">
+    </p>
+
+    <div id="listaFotos">
+      Consultando publicações...
+    </div>
+
+    <button
+      class="botao"
+      style="
+        background:#215B38;
+        color:white;
+        border:none;
+        padding:14px;
+        border-radius:8px;
+        font-weight:bold;"
+      onclick="exibirGerenciamentoFotos()">
+
+      Atualizar publicações
+
+    </button>
+
+  `;
+
+  const lista =
+    document.getElementById('listaFotos');
+
+  const resumo =
+    document.getElementById('resumoFotos');
+
+  const filtro =
+    document.getElementById('filtroFotos');
+
+  const total =
+    document.getElementById('totalFotos');
+
+  try {
+
+    const resultado = await chamarAPI(
+      'consultarFotosAdmin'
+    );
+
+    if (!resultado.sucesso) {
+
+      throw new Error('Falha na consulta.');
+
+    }
+
+    const indicadores = [
+
+      ['Total', resultado.quantidade, '#215B38'],
+
+      ['Publicadas', resultado.publicadas, '#215B38'],
+
+      ['Removidas', resultado.removidas, '#A51F24']
+
+    ];
+
+    for (const indicador of indicadores) {
+
+      const cartao = document.createElement('div');
+
+      cartao.style.cssText = `
+        background:#FFF5DF;
+        border:1px solid #E8BD63;
+        border-radius:8px;
+        padding:12px 5px;
+        text-align:center;
+      `;
+
+      const titulo = document.createElement('div');
+
+      titulo.textContent = indicador[0];
+
+      titulo.style.fontSize = '12px';
+
+      const numero = document.createElement('strong');
+
+      numero.textContent = indicador[1];
+
+      numero.style.cssText = `
+        font-size:24px;
+        color:${indicador[2]};
+      `;
+
+      cartao.appendChild(titulo);
+
+      cartao.appendChild(numero);
+
+      resumo.appendChild(cartao);
+
+    }
+
+    const renderizar = () => {
+
+      const registros = resultado.registros.filter(r =>
+
+        !filtro.value ||
+        r.status === filtro.value
+
+      );
+
+      total.textContent =
+        registros.length + ' publicação(ões) encontrada(s)';
+
+      renderizarFotosAdmin_(lista, registros);
+
+    };
+
+    filtro.addEventListener('change', renderizar);
+
+    renderizar();
+
+  } catch (erro) {
+
+    lista.style.color = '#A51F24';
+
+    lista.textContent =
+      'Não foi possível consultar as publicações.';
+
+  }
+
+}
+
+  
+// EXIBIR CARTÕES DAS PUBLICAÇÕES
+
+function renderizarFotosAdmin_(lista, registros) {
+
+  lista.innerHTML = '';
+
+  if (registros.length === 0) {
+
+    lista.textContent =
+      'Nenhuma publicação encontrada.';
+
+    return;
+
+  }
+
+  for (const registro of registros) {
+
+    const publicado =
+      registro.status === 'Publicado';
+
+    const cor = publicado
+      ? '#215B38'
+      : '#A51F24';
+
+    const cartao = document.createElement('div');
+
+    cartao.style.cssText = `
+      background:#FFF5DF;
+      border:1px solid #E8BD63;
+      border-left:5px solid ${cor};
+      border-radius:10px;
+      padding:15px;
+      margin-bottom:12px;
+      text-align:left;
+      color:#333;
+    `;
+
+    const titulo = document.createElement('strong');
+
+    titulo.textContent =
+      '📷 ' + registro.status;
+
+    titulo.style.color = cor;
+
+    cartao.appendChild(titulo);
+
+    const informacoes = [
+
+      'Legenda: ' + registro.legenda,
+
+      'Doador: ' +
+        (registro.doador || 'Não divulgado'),
+
+      'Responsável: ' + registro.responsavel,
+
+      'Data: ' + new Date(registro.data)
+        .toLocaleString('pt-BR', {
+          timeZone: 'America/Sao_Paulo'
+        }),
+
+      'Autorização de imagem: ' +
+        registro.autorizacaoImagem,
+
+      'Autorização de nome: ' +
+        registro.autorizacaoNome
+
+    ];
+
+    for (const informacao of informacoes) {
+
+      const texto = document.createElement('p');
+
+      texto.textContent = informacao;
+
+      texto.style.cssText = `
+        font-size:13px;
+        margin:8px 0;
+        overflow-wrap:anywhere;
+      `;
+
+      cartao.appendChild(texto);
+
+    }
+
+    if (publicado) {
+
+      if (
+        registro.url &&
+        registro.url.startsWith(
+          'https://drive.google.com/file/d/'
+        )
+      ) {
+
+        const link = document.createElement('a');
+
+        link.href = registro.url;
+
+        link.target = '_blank';
+
+        link.rel = 'noopener noreferrer';
+
+        link.textContent = '📷 Visualizar foto';
+
+        link.style.cssText = `
+          display:block;
+          background:#215B38;
+          color:white;
+          text-align:center;
+          text-decoration:none;
+          padding:12px;
+          border-radius:8px;
+          margin:12px 0;
+          font-weight:bold;
+        `;
+
+        cartao.appendChild(link);
+
+      }
+
+      const botao = document.createElement('button');
+
+      botao.textContent = 'Remover publicação';
+
+      botao.style.cssText = `
+        width:100%;
+        background:#A51F24;
+        color:white;
+        border:none;
+        padding:12px;
+        border-radius:8px;
+        font-weight:bold;
+        cursor:pointer;
+      `;
+
+      botao.onclick = () =>
+
+        solicitarRemocaoFoto_(
+          registro.id,
+          botao
+        );
+
+      cartao.appendChild(botao);
+
+    } else {
+
+      const aviso = document.createElement('p');
+
+      aviso.textContent =
+        'Publicação removida. Histórico preservado.';
+
+      aviso.style.color = '#A51F24';
+
+      cartao.appendChild(aviso);
+
+    }
+
+    lista.appendChild(cartao);
+
+  }
+
+}
+
+  
+// SOLICITAR REMOÇÃO DE PUBLICAÇÃO
+
+async function solicitarRemocaoFoto_(id, botao) {
+
+  if (
+    !usuarioAtual ||
+    usuarioAtual.perfil !== 'Administrador'
+  ) return;
+
+  if (botao.disabled) return;
+
+  const resposta = window.prompt(
+
+    'Informe o motivo da remoção desta publicação:'
+
+  );
+
+  if (resposta === null) return;
+
+  const motivo = resposta.trim();
+
+  if (!motivo || motivo.length > 300) {
+
+    alert('Informe um motivo válido de até 300 caracteres.');
+
+    return;
+
+  }
+
+  if (!window.confirm(
+
+    'Confirma a remoção desta publicação e a ' +
+    'revogação do acesso público à foto?'
+
+  )) return;
+
+  botao.disabled = true;
+
+  botao.textContent = 'Removendo...';
+
+  try {
+
+    const resultado = await chamarAPI(
+
+      'removerFoto',
+
+      {
+
+        id: id,
+
+        motivo: motivo
+
+      }
+
+    );
+
+    if (!resultado.sucesso) {
+
+      throw new Error('Falha na remoção.');
+
+    }
+
+    alert('Publicação removida com sucesso!');
+
+    exibirGerenciamentoFotos();
+
+  } catch (erro) {
+
+    alert(
+      'Não foi possível confirmar a remoção. ' +
+      'Atualize a consulta e verifique a situação.'
+    );
+
+  } finally {
+
+    botao.disabled = false;
+
+    botao.textContent = 'Remover publicação';
 
   }
 
