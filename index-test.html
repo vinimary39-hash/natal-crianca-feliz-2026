@@ -1,0 +1,416 @@
+    // AMBIENTE DE TESTES
+
+    
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#A51F24">
+  <meta name="robots" content="noindex, nofollow">
+
+  <title>2º Natal Criança Feliz 2026 - TESTE</title>
+
+  <link rel="stylesheet" href="style-teste.css?v=1">
+  <script src="script-teste.js?v=1" defer></script>
+</head>
+
+<body>
+
+  <!-- AVISO DE AMBIENTE DE TESTES -->
+
+  <div class="aviso-teste">
+    ⚠️ AMBIENTE DE TESTES — SEM VALIDADE FINANCEIRA
+  </div>
+
+
+  <!-- CABEÇALHO -->
+
+  <header>
+    <div class="decoracao">🎄 🏍️ 🎅</div>
+
+    <h1>2º Natal Criança Feliz 2026</h1>
+
+    <h2>Motoboys de Garuva - SC</h2>
+
+    <p>Juntos, levando alegria sobre duas rodas!</p>
+  </header>
+
+
+  <main>
+
+    <!-- NOSSA MISSÃO -->
+
+    <section class="card">
+
+      <h2>❤️ Nossa missão</h2>
+
+      <p>
+        Levar alegria e esperança às crianças de
+        Garuva neste Natal, através da união dos
+        motoboys e da solidariedade da comunidade.
+      </p>
+
+    </section>
+
+
+    <!-- TOTAL ARRECADADO -->
+
+    <section class="card arrecadacao">
+
+      <h2>Total arrecadado</h2>
+
+      <div id="totalArrecadado">
+        Carregando...
+      </div>
+
+      <p>Cada contribuição faz a diferença!</p>
+
+      <div class="formas-arrecadacao">
+
+        <div>
+          <span>💵 Dinheiro</span>
+          <strong id="dinheiro">—</strong>
+        </div>
+
+        <div>
+          <span>📲 Pix</span>
+          <strong id="pix">—</strong>
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- DATAS DA CAMPANHA -->
+
+    <section class="card">
+
+      <h2>📅 Nossa campanha</h2>
+
+      <p>Início: <strong>01/12/2026</strong></p>
+
+      <p>Fim da arrecadação: <strong>19/12/2026</strong></p>
+
+      <p>Distribuição: <strong>20/12/2026</strong></p>
+
+    </section>
+
+
+    <!-- DOAÇÕES FINANCEIRAS -->
+
+    <section class="card">
+
+      <h2>💚 Faça sua doação</h2>
+
+      <p>Contribua através do Pix:</p>
+
+      <div class="chave-pix" id="chavePix">
+        PIX DESATIVADO PARA TESTES
+      </div>
+
+      <p>
+        As doações financeiras devem ser realizadas
+        exclusivamente pelo site oficial.
+      </p>
+
+      <button disabled>
+        📋 Copiar chave Pix
+      </button>
+
+      <button disabled>
+        Enviar comprovante pelo WhatsApp
+      </button>
+
+      <p id="mensagemPix"></p>
+
+    </section>
+
+
+    <!-- DOAÇÃO DE DOCES -->
+
+    <section class="card">
+
+      <h2>🍬 Doe doces</h2>
+
+      <p>
+        Também recebemos balas, pirulitos,
+        chicletes, chocolates e outros doces
+        para a montagem dos kits.
+      </p>
+
+      <button disabled>
+        Quero doar doces
+      </button>
+
+    </section>
+
+
+    <!-- ESTOQUE CONSOLIDADO -->
+
+    <section class="card">
+
+      <h2>🍭 Arrecadação de doces</h2>
+
+      <p>
+        Acompanhe o total acumulado de doces
+        recebidos por doações e adquiridos
+        com os recursos da campanha.
+      </p>
+
+      <div class="tabela-container">
+
+        <table class="tabela-estoque">
+
+          <thead>
+            <tr>
+              <th>Produto</th>
+              <th>Embalagem</th>
+              <th>Doação</th>
+              <th>Compra</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+
+          <tbody id="listaEstoque">
+
+            <tr>
+              <td colspan="5">
+                Carregando arrecadação...
+              </td>
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <p class="observacao">
+        As quantidades representam o total acumulado
+        de doces da campanha, e não o estoque
+        restante após a montagem dos kits.
+      </p>
+
+    </section>
+
+
+    <!-- MURAL DE COLABORADORES -->
+
+    <section class="card">
+
+      <h2>🤝 Mural de colaboradores</h2>
+
+      <p>
+        Nosso agradecimento a todos que ajudam
+        a tornar este Natal mais feliz!
+      </p>
+
+      <div id="listaColaboradores">
+        Carregando colaboradores...
+      </div>
+
+      <p class="observacao">
+        Os nomes são divulgados somente mediante
+        autorização. Os valores individuais das
+        doações não são publicados.
+      </p>
+
+    </section>
+
+
+    <!-- PRESTAÇÃO DE CONTAS -->
+
+    <section class="card">
+
+      <h2>📊 Prestação de contas</h2>
+
+      <div class="resumo">
+
+        <p>
+          Total arrecadado:
+          <strong id="receitas">—</strong>
+        </p>
+
+        <p>
+          Rendimentos:
+          <strong id="rendimentos">—</strong>
+        </p>
+
+        <p>
+          Despesas:
+          <strong id="despesas">—</strong>
+        </p>
+
+        <p>
+          Saldo disponível:
+          <strong id="saldo">—</strong>
+        </p>
+
+      </div>
+
+      <h3>🧾 Detalhamento das despesas</h3>
+
+      <div id="listaDespesas">
+        Carregando despesas...
+      </div>
+
+      <p class="observacao">
+        Os recursos arrecadados e seus rendimentos
+        serão destinados à campanha.
+      </p>
+
+    </section>
+
+
+    <!-- KITS E DISTRIBUIÇÃO -->
+
+    <section class="card">
+
+      <h2>🎁 Nossa distribuição</h2>
+
+      <div class="indicadores-kits">
+
+        <div class="indicador-kit">
+
+          <span>🎁</span>
+
+          <strong id="kitsMontados">—</strong>
+
+          <p>Kits montados</p>
+
+        </div>
+
+        <div class="indicador-kit">
+
+          <span>🏍️</span>
+
+          <strong id="kitsEntregues">—</strong>
+
+          <p>Kits entregues</p>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- GALERIA DE FOTOS -->
+
+    <section class="card">
+
+      <h2>📸 Mural de fotos</h2>
+
+      <p>
+        Confira os registros e os momentos
+        especiais da nossa campanha.
+      </p>
+
+      <div id="galeria">
+        Carregando publicações...
+      </div>
+
+      <p class="observacao">
+        As imagens são divulgadas mediante
+        autorização.
+      </p>
+
+    </section>
+
+
+    <!-- ATUALIZAÇÃO DOS DADOS -->
+
+    <section class="card atualizacao">
+
+      <p id="statusAtualizacao" role="status">
+        🔄 Consultando informações...
+      </p>
+
+      <p id="ultimaAtualizacao">
+        Última atualização: —
+      </p>
+
+      <button id="botaoAtualizar" type="button">
+        🔄 Atualizar informações
+      </button>
+
+      <p class="observacao">
+        Atualização automática a cada 60 segundos.
+      </p>
+
+    </section>
+
+
+    <!-- ÁREA DOS ORGANIZADORES -->
+
+    <section class="card area-restrita">
+
+      <h2>🔐 Área dos organizadores</h2>
+
+      <p>
+        Acesso exclusivo aos colaboradores autorizados.
+      </p>
+
+      <a class="botao" href="admin-teste.html">
+        🔐 Entrar com Google
+      </a>
+
+    </section>
+
+  </main>
+
+
+  <!-- RODAPÉ OFICIAL -->
+
+  <footer>
+
+    <p>🎄 2º Natal Criança Feliz 2026</p>
+
+    <p>Motoboys de Garuva - SC</p>
+
+    <p>Juntos, levando alegria sobre duas rodas!</p>
+
+    <small>Versão 1.1 — TESTES</small>
+
+  </footer>
+
+
+  <!-- CRÉDITOS DO DESENVOLVEDOR -->
+
+  <div class="creditos-desenvolvedor">
+
+    <p>
+      Site criado por:
+      <strong>VINICIUS TOMÉ</strong>
+    </p>
+
+    <p>
+      Contato:
+
+      <a href="https://wa.me/5547997524493"
+         target="_blank"
+         rel="noopener noreferrer">
+
+        <svg class="icone-whatsapp"
+             viewBox="0 0 24 24"
+             width="16"
+             height="16"
+             fill="currentColor"
+             aria-hidden="true">
+
+          <path d="M12 0a12 12 0 0 0-10.4 18L0 24l6.2-1.6A12 12 0 1 0 12 0zm0 21.8a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.6.9.9-3.5-.2-.4A9.8 9.8 0 1 1 12 21.8zm5.4-7.3c-.3-.2-1.7-.9-2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-.9 1.1-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.3-.6-.4z"/>
+
+        </svg>
+
+        47 9 9752-4493
+
+      </a>
+
+    </p>
+
+  </div>
+
+</body>
+</html>
