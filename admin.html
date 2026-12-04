@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -309,6 +308,89 @@ footer {
 
 }
 
+  
+/* FORMULÁRIOS ADMINISTRATIVOS */
+
+#conteudoModulo form {
+
+  width: 100%;
+  box-sizing: border-box;
+
+}
+
+#conteudoModulo form label {
+
+  display: block;
+  font-size: 15px;
+  font-weight: bold;
+  line-height: 1.5;
+
+}
+
+#conteudoModulo input:not([type="checkbox"]),
+#conteudoModulo select,
+#conteudoModulo textarea {
+
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px;
+  margin-top: 6px;
+
+  border: 1px solid #C8C8C8;
+  border-radius: 8px;
+
+  background: #FFFFFF;
+  color: #333333;
+
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+
+}
+
+#conteudoModulo input:focus,
+#conteudoModulo select:focus,
+#conteudoModulo textarea:focus {
+
+  outline: 2px solid #215B38;
+  border-color: #215B38;
+
+}
+
+#conteudoModulo input[type="checkbox"] {
+
+  width: 19px;
+  height: 19px;
+  margin-right: 8px;
+  vertical-align: middle;
+  accent-color: #215B38;
+  cursor: pointer;
+
+}
+
+#conteudoModulo .botao {
+
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 8px;
+  cursor: pointer;
+
+}
+
+#conteudoModulo button:disabled {
+
+  opacity: 0.6;
+  cursor: not-allowed;
+
+}
+
+#conteudoModulo p {
+
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+
+}
+
 </style>
 </head>
 
@@ -382,7 +464,6 @@ footer {
 
       <h2 id="nomeUsuario"></h2>
 
-      <p>Bem-vindo à central administrativa!</p>
 
       <span id="perfilUsuario" class="perfil"></span>
 
@@ -471,7 +552,7 @@ footer {
           <button class="botaoMenu"
             onclick="abrirModulo('rendimentos')">
 
-            <span class="iconeMenu">🪙</span>
+            <span class="iconeMenu">💰</span>
             Registrar rendimentos
 
           </button>
@@ -631,8 +712,10 @@ footer {
 const CLIENTE_GOOGLE =
   '327140529520-lqfhq1j5arlb876igvqp55f27hlsubu7.apps.googleusercontent.com';
 
+
 const API_ADMIN =
   'https://script.google.com/macros/s/AKfycbyf_HUxWLY-5eWfWaNnaYyYhl2TgKMEOSvb_dJmCSo1uLgHLnF5nhlty7SuYY5OPOVL/exec';
+
 
 // SESSÃO TEMPORÁRIA EM MEMÓRIA
 
@@ -796,10 +879,12 @@ async function chamarAPI(acao, dados = {}, token = tokenSessao) {
 
 // AUTENTICAÇÃO GOOGLE OAUTH
 
+
 const REDIRECIONAMENTO_GOOGLE =
   'https://vinimary39-hash.github.io/natal-crianca-feliz-2026/admin.html';
 
-const CHAVE_OAUTH = 'NATAL_OAUTH_TEMPORARIO';
+
+const CHAVE_OAUTH = 'NATAL_OAUTH_OFICIAL';
 
 
 // GERAR CHALLENGE PKCE
@@ -1103,8 +1188,88 @@ function abrirModulo(modulo) {
   document.getElementById('iconeModulo').textContent =
     configuracao.icone;
 
+ 
+
+if (modulo === 'dinheiro') {
+
+  exibirFormularioDinheiro();
+
+
+} else if (modulo === 'pix') {
+
+  exibirFormularioPix();
+
+
+} else if (modulo === 'doces') {
+
+  exibirFormularioDoces();
+
+
+} else if (modulo === 'pendentes') {
+
+  exibirPendencias();
+
+} else if (modulo === 'despesas') {
+
+  exibirFormularioFinanceiro('despesa');
+
+
+} else if (modulo === 'rendimentos') {
+
+  exibirFormularioFinanceiro('rendimento');
+
+
+} else if (modulo === 'financeiro') {
+
+  exibirResumoFinanceiro();
+
+
+} else if (modulo === 'kits') {
+
+  exibirFormularioKits();
+
+
+} else if (modulo === 'compras') {
+
+  exibirFormularioCompras();
+
+
+} else if (modulo === 'estoque') {
+
+  exibirEstoque();
+
+
+} else if (modulo === 'meusRegistros') {
+
+  exibirMeusRegistros();
+
+
+} else if (modulo === 'cancelamentos') {
+
+  exibirCancelamentos();
+
+
+} else if (modulo === 'auditoria') {
+
+  exibirAuditoria();
+
+
+} else if (modulo === 'publicarFoto') {
+
+  exibirFormularioFoto();
+
+} else if (modulo === 'gerenciarFotos') {
+
+  exibirGerenciamentoFotos();
+
+} else {
+
+
   document.getElementById('conteudoModulo').textContent =
     'Módulo em preparação. Em breve estará disponível.';
+
+}
+
 
   document.getElementById('telaMenu').hidden = true;
 
@@ -1182,6 +1347,3999 @@ async function sair() {
 }
 
 
+// FORMULÁRIO DE RECEBIMENTO EM DINHEIRO
+
+function exibirFormularioDinheiro() {
+
+  const conteudo = document.getElementById('conteudoModulo');
+
+  conteudo.innerHTML = `
+
+    <form id="formDinheiro"
+          onsubmit="enviarDoacaoDinheiro(event)"
+          style="display:grid;gap:15px;text-align:left;">
+
+      <label>
+
+        Valor recebido (R$)
+
+        <input
+          id="valorDinheiro"
+          type="number"
+          min="0.01"
+          step="0.01"
+          inputmode="decimal"
+          placeholder="0,00"
+          required>
+
+      </label>
+
+      <label>
+
+        Nome do doador (opcional)
+
+        <input
+          id="nomeDoadorDinheiro"
+          type="text"
+          maxlength="150"
+          placeholder="Deixe em branco se anônimo">
+
+      </label>
+
+      <label>
+
+        <input
+          id="muralDinheiro"
+          type="checkbox">
+
+        Doador autoriza divulgar seu nome no mural.
+
+      </label>
+
+      <p id="avisoDinheiro"
+         style="color:#215B38;font-size:14px;">
+      </p>
+
+      <button
+        id="salvarDinheiro"
+        type="submit"
+        class="botao">
+
+        Registrar doação
+
+      </button>
+
+      <p id="resultadoDinheiro"
+         role="status"
+         style="font-weight:bold;">
+      </p>
+
+    </form>
+
+  `;
+
+  document.getElementById('avisoDinheiro').textContent =
+    usuarioAtual.perfil === 'Administrador'
+      ? 'O recebimento será registrado como confirmado.'
+      : 'O recebimento ficará pendente até a confirmação do administrador.';
+
+}
+
+
+// ENVIO DA DOAÇÃO EM DINHEIRO
+
+async function enviarDoacaoDinheiro(event) {
+
+  event.preventDefault();
+
+  const formulario = document.getElementById('formDinheiro');
+
+  const botao = document.getElementById('salvarDinheiro');
+
+  const mensagem = document.getElementById('resultadoDinheiro');
+
+  if (botao.disabled) return;
+
+  const valor = Number(
+    document.getElementById('valorDinheiro').value
+  );
+
+  const nome = document
+    .getElementById('nomeDoadorDinheiro')
+    .value.trim();
+
+  const mural = document
+    .getElementById('muralDinheiro')
+    .checked;
+
+  if (!Number.isFinite(valor) || valor < 0.01) {
+
+    mensagem.style.color = '#A51F24';
+
+    mensagem.textContent = 'Informe um valor válido.';
+
+    return;
+
+  }
+
+  if (mural && !nome) {
+
+    mensagem.style.color = '#A51F24';
+
+    mensagem.textContent =
+      'Informe o nome autorizado para divulgação.';
+
+    return;
+
+  }
+
+  if (!formulario.dataset.idRegistro) {
+
+    formulario.dataset.idRegistro =
+      window.crypto.randomUUID();
+
+  }
+
+  botao.disabled = true;
+
+  mensagem.style.color = '#215B38';
+
+  mensagem.textContent = 'Registrando doação...';
+
+  try {
+
+    const resultado = await chamarAPI(
+
+      'registrarDinheiro',
+
+      {
+        id: formulario.dataset.idRegistro,
+        valor: valor,
+        nome: nome,
+        mural: mural
+      }
+
+    );
+
+    if (!resultado.sucesso) {
+
+      throw new Error(
+        resultado.mensagem || 'Falha no registro.'
+      );
+
+    }
+
+    mensagem.style.color = '#215B38';
+
+    mensagem.textContent =
+      resultado.mensagem +
+      (resultado.status ? ' Status: ' + resultado.status : '');
+
+    formulario.reset();
+
+    delete formulario.dataset.idRegistro;
+
+  } catch (erro) {
+
+    mensagem.style.color = '#A51F24';
+
+    mensagem.textContent =
+      'Não foi possível confirmar o registro. Tente novamente sem alterar os dados.';
+
+  } finally {
+
+    botao.disabled = false;
+
+  }
+
+}
+
+  
+// FORMULÁRIO DE REGISTRO PIX
+
+function exibirFormularioPix() {
+
+  const conteudo = document.getElementById('conteudoModulo');
+
+  conteudo.innerHTML = `
+
+    <form id="formPix"
+          onsubmit="enviarDoacaoPix(event)"
+          style="display:grid;gap:15px;text-align:left;">
+
+      <label>
+
+        Valor recebido (R$)
+
+        <input
+          id="valorPix"
+          type="number"
+          min="0.01"
+          step="0.01"
+          inputmode="decimal"
+          placeholder="0,00"
+          required>
+
+      </label>
+
+      <label>
+
+        Nome do doador (opcional)
+
+        <input
+          id="nomeDoadorPix"
+          type="text"
+          maxlength="150"
+          placeholder="Deixe em branco se anônimo">
+
+      </label>
+
+      <label>
+
+        <input
+          id="muralPix"
+          type="checkbox">
+
+        Doador autoriza divulgar seu nome no mural.
+
+      </label>
+
+      <label>
+
+        <input
+          id="conferidoPix"
+          type="checkbox"
+          required>
+
+        Confirmo que conferi o recebimento do Pix
+        na conta da campanha.
+
+      </label>
+
+      <p style="color:#215B38;font-size:14px;">
+
+        O valor será registrado como confirmado
+        e integrado à arrecadação pública.
+
+      </p>
+
+      <button
+        id="salvarPix"
+        type="submit"
+        class="botao">
+
+        Registrar Pix
+
+      </button>
+
+      <p id="resultadoPix"
+         role="status"
+         style="font-weight:bold;">
+      </p>
+
+    </form>
+
+  `;
+
+}
+
+
+// ENVIO DA DOAÇÃO PIX
+
+async function enviarDoacaoPix(event) {
+
+  event.preventDefault();
+
+  const formulario = document.getElementById('formPix');
+
+  const botao = document.getElementById('salvarPix');
+
+  const mensagem = document.getElementById('resultadoPix');
+
+  if (botao.disabled) return;
+
+  const valor = Number(
+    document.getElementById('valorPix').value
+  );
+
+  const nome = document
+    .getElementById('nomeDoadorPix')
+    .value.trim();
+
+  const mural = document
+    .getElementById('muralPix')
+    .checked;
+
+  const conferido = document
+    .getElementById('conferidoPix')
+    .checked;
+
+  mensagem.style.color = '#A51F24';
+
+  if (!Number.isFinite(valor) || valor < 0.01) {
+
+    mensagem.textContent = 'Informe um valor válido.';
+
+    return;
+
+  }
+
+  if (mural && !nome) {
+
+    mensagem.textContent =
+      'Informe o nome autorizado para divulgação.';
+
+    return;
+
+  }
+
+  if (!conferido) {
+
+    mensagem.textContent =
+      'Confirme o recebimento do Pix antes de registrar.';
+
+    return;
+
+  }
+
+  if (!formulario.dataset.idRegistro) {
+
+    formulario.dataset.idRegistro =
+      window.crypto.randomUUID();
+
+  }
+
+  botao.disabled = true;
+
+  mensagem.style.color = '#215B38';
+
+  mensagem.textContent = 'Registrando Pix...';
+
+  try {
+
+    const resultado = await chamarAPI(
+
+      'registrarPix',
+
+      {
+        id: formulario.dataset.idRegistro,
+        valor: valor,
+        nome: nome,
+        mural: mural,
+        conferido: conferido
+      }
+
+    );
+
+    if (!resultado.sucesso) {
+
+      throw new Error(
+        resultado.mensagem || 'Falha no registro.'
+      );
+
+    }
+
+    mensagem.style.color = '#215B38';
+
+    mensagem.textContent =
+      resultado.mensagem || 'Pix registrado com sucesso!';
+
+    formulario.reset();
+
+    delete formulario.dataset.idRegistro;
+
+  } catch (erro) {
+
+    mensagem.style.color = '#A51F24';
+
+    mensagem.textContent =
+      'Não foi possível confirmar o registro. Tente novamente sem alterar os dados.';
+
+  } finally {
+
+    botao.disabled = false;
+
+  }
+
+}
+
+  
+// FORMULÁRIO DE RECEBIMENTO DE DOCES
+
+function exibirFormularioDoces() {
+
+  const conteudo = document.getElementById('conteudoModulo');
+
+  conteudo.innerHTML = `
+
+    <form id="formDoces"
+          onsubmit="enviarDoacaoDoces(event)"
+          style="display:grid;gap:15px;text-align:left;">
+
+      <label>
+
+        Tipo de doce
+
+        <select id="produtoDoces" required>
+
+          <option value="">Selecione</option>
+          <option value="Bala">Bala</option>
+          <option value="Pirulito">Pirulito</option>
+          <option value="Chiclete">Chiclete</option>
+          <option value="Chocolate">Chocolate</option>
+          <option value="Bombom">Bombom</option>
+          <option value="Paçoca">Paçoca</option>
+          <option value="Outros">Outros</option>
+
+        </select>
+
+      </label>
+
+      <label>
+
+        Tipo de embalagem
+
+        <select id="embalagemDoces" required>
+
+          <option value="">Selecione</option>
+          <option value="Pacote">Pacote</option>
+          <option value="Caixa">Caixa</option>
+          <option value="Unidade">Unidade</option>
+          <option value="Saco">Saco</option>
+
+        </select>
+
+      </label>
+
+      <label>
+
+        Quantidade recebida
+
+        <input
+          id="quantidadeDoces"
+          type="number"
+          min="1"
+          step="1"
+          inputmode="numeric"
+          placeholder="0"
+          required>
+
+      </label>
+
+      <label>
+
+        Nome do doador (opcional)
+
+        <input
+          id="nomeDoadorDoces"
+          type="text"
+          maxlength="150"
+          placeholder="Deixe em branco se anônimo">
+
+      </label>
+
+      <label>
+
+        <input
+          id="muralDoces"
+          type="checkbox">
+
+        Doador autoriza divulgar seu nome no mural.
+
+      </label>
+
+      <p id="avisoDoces"
+         style="color:#215B38;font-size:14px;">
+      </p>
+
+      <button
+        id="salvarDoces"
+        type="submit"
+        class="botao">
+
+        Registrar doação de doces
+
+      </button>
+
+      <p id="resultadoDoces"
+         role="status"
+         style="font-weight:bold;">
+      </p>
+
+    </form>
+
+  `;
+
+  document.getElementById('avisoDoces').textContent =
+    usuarioAtual.perfil === 'Administrador'
+      ? 'Os doces serão confirmados e adicionados ao estoque.'
+      : 'Os doces ficarão pendentes até a confirmação do administrador.';
+
+}
+
+
+// ENVIO DA DOAÇÃO DE DOCES
+
+async function enviarDoacaoDoces(event) {
+
+  event.preventDefault();
+
+  const formulario = document.getElementById('formDoces');
+
+  const botao = document.getElementById('salvarDoces');
+
+  const mensagem = document.getElementById('resultadoDoces');
+
+  if (botao.disabled) return;
+
+  const produto = document.getElementById('produtoDoces').value;
+
+  const embalagem = document.getElementById('embalagemDoces').value;
+
+  const quantidade = Number(
+    document.getElementById('quantidadeDoces').value
+  );
+
+  const nome = document
+    .getElementById('nomeDoadorDoces')
+    .value.trim();
+
+  const mural = document
+    .getElementById('muralDoces')
+    .checked;
+
+  mensagem.style.color = '#A51F24';
+
+  if (!produto || !embalagem) {
+
+    mensagem.textContent =
+      'Selecione o produto e a embalagem.';
+
+    return;
+
+  }
+
+  if (
+    !Number.isSafeInteger(quantidade) ||
+    quantidade < 1
+  ) {
+
+    mensagem.textContent =
+      'Informe uma quantidade válida.';
+
+    return;
+
+  }
+
+  if (mural && !nome) {
+
+    mensagem.textContent =
+      'Informe o nome autorizado para divulgação.';
+
+    return;
+
+  }
+
+  if (!formulario.dataset.idRegistro) {
+
+    formulario.dataset.idRegistro =
+      window.crypto.randomUUID();
+
+  }
+
+  botao.disabled = true;
+
+  mensagem.style.color = '#215B38';
+
+  mensagem.textContent = 'Registrando doação de doces...';
+
+  try {
+
+    const resultado = await chamarAPI(
+
+      'registrarDoces',
+
+      {
+        id: formulario.dataset.idRegistro,
+        produto: produto,
+        embalagem: embalagem,
+        quantidade: quantidade,
+        nome: nome,
+        mural: mural
+      }
+
+    );
+
+    if (!resultado.sucesso) {
+
+      throw new Error(
+        resultado.mensagem || 'Falha no registro.'
+      );
+
+    }
+
+    mensagem.style.color = '#215B38';
+
+    mensagem.textContent =
+      resultado.mensagem +
+      (resultado.status ? ' Status: ' + resultado.status : '');
+
+    formulario.reset();
+
+    delete formulario.dataset.idRegistro;
+
+  } catch (erro) {
+
+    mensagem.style.color = '#A51F24';
+
+    mensagem.textContent =
+      'Não foi possível confirmar o registro. Tente novamente sem alterar os dados.';
+
+  } finally {
+
+    botao.disabled = false;
+
+  }
+
+}
+
+  
+// CONSULTAR RECEBIMENTOS PENDENTES
+
+async function exibirPendencias() {
+
+  const conteudo =
+    document.getElementById('conteudoModulo');
+
+  if (usuarioAtual.perfil !== 'Administrador') {
+
+    conteudo.textContent = 'Acesso não autorizado.';
+
+    return;
+
+  }
+
+  conteudo.innerHTML = `
+
+    <p id="resumoPendencias"></p>
+
+    <div id="listaPendencias"
+         style="display:grid;gap:12px;">
+      Consultando recebimentos...
+    </div>
+
+    <button class="botao"
+            onclick="exibirPendencias()">
+      Atualizar lista
+    </button>
+
+  `;
+
+  const lista =
+    document.getElementById('listaPendencias');
+
+  const resumo =
+    document.getElementById('resumoPendencias');
+
+  try {
+
+    const [dinheiro, doces] = await Promise.all([
+
+      chamarAPI('consultarPendentes'),
+
+      chamarAPI('consultarDocesPendentes')
+
+    ]);
+
+    if (!dinheiro.sucesso || !doces.sucesso) {
+
+      throw new Error('Falha na consulta.');
+
+    }
+
+    const registrosDinheiro = dinheiro.registros;
+
+    const registrosDoces = doces.registros;
+
+    if (
+      !Array.isArray(registrosDinheiro) ||
+      !Array.isArray(registrosDoces)
+    ) {
+
+      throw new Error('Resposta inválida.');
+
+    }
+
+    lista.replaceChildren();
+
+    const total = Number(dinheiro.total || 0);
+
+    resumo.textContent =
+
+      'Dinheiro pendente: ' +
+
+      total.toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+      }) +
+
+      ' | Doações de doces pendentes: ' +
+
+      registrosDoces.length;
+
+    for (const registro of registrosDinheiro) {
+
+      criarCartaoPendente(
+        lista,
+        registro,
+        'dinheiro'
+      );
+
+    }
+
+    for (const registro of registrosDoces) {
+
+      criarCartaoPendente(
+        lista,
+        registro,
+        'doces'
+      );
+
+    }
+
+    if (
+      registrosDinheiro.length === 0 &&
+      registrosDoces.length === 0
+    ) {
+
+      lista.textContent =
+        'Nenhum recebimento pendente de confirmação.';
+
+    }
+
+  } catch (erro) {
+
+    lista.textContent =
+      'Não foi possível consultar os recebimentos.';
+
+  }
+
+}
+
+
+// CRIAR CARTÃO DE RECEBIMENTO
+
+function criarCartaoPendente(lista, registro, tipo) {
+
+  const cartao = document.createElement('div');
+
+  cartao.style.cssText =
+
+    'border:1px solid #E8BD63;' +
+    'border-radius:10px;' +
+    'padding:15px;' +
+    'text-align:left;' +
+    'background:#FFF5DF;' +
+    'color:#333;';
+
+  const titulo = document.createElement('h3');
+
+  if (tipo === 'dinheiro') {
+
+    titulo.textContent =
+
+      '💵 ' +
+
+      Number(registro.valor).toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+      });
+
+  } else {
+
+    titulo.textContent =
+
+      '🍬 ' +
+
+      registro.quantidade + ' × ' +
+
+      registro.embalagem + ' — ' +
+
+      registro.produto;
+
+  }
+
+  cartao.appendChild(titulo);
+
+  const informacoes = [
+
+    'Doador: ' + (registro.doador || registro.nome || 'Anônimo'),
+
+    'Organizador: ' + (registro.responsavel || 'Não informado'),
+
+    'Status: Pendente'
+
+  ];
+
+  for (const informacao of informacoes) {
+
+    const linha = document.createElement('p');
+
+    linha.textContent = informacao;
+
+    cartao.appendChild(linha);
+
+  }
+
+  const botao = document.createElement('button');
+
+  botao.className = 'botao';
+
+  botao.textContent = 'Confirmar recebimento';
+
+  botao.addEventListener('click', function () {
+
+    confirmarRecebimento(
+      registro.id,
+      tipo,
+      botao
+    );
+
+  });
+
+  cartao.appendChild(botao);
+
+  lista.appendChild(cartao);
+
+}
+
+
+// CONFIRMAR RECEBIMENTO
+
+async function confirmarRecebimento(id, tipo, botao) {
+
+  if (
+    !usuarioAtual ||
+    usuarioAtual.perfil !== 'Administrador' ||
+    botao.disabled
+  ) return;
+
+  const pergunta = tipo === 'dinheiro'
+
+    ? 'Confirma que recebeu fisicamente esse dinheiro?'
+
+    : 'Confirma que recebeu fisicamente esses doces?';
+
+  if (!window.confirm(pergunta)) return;
+
+  botao.disabled = true;
+
+  botao.textContent = 'Confirmando...';
+
+  try {
+
+    const acao = tipo === 'dinheiro'
+
+      ? 'confirmarDoacao'
+
+      : 'confirmarDoces';
+
+    const resultado = await chamarAPI(
+
+      acao,
+
+      { id: id }
+
+    );
+
+    if (!resultado.sucesso) {
+
+      throw new Error('Falha na confirmação.');
+
+    }
+
+    alert('Recebimento confirmado com sucesso!');
+
+    if (botao.isConnected) {
+
+      await exibirPendencias();
+
+    }
+
+  } catch (erro) {
+
+    alert(
+      'Não foi possível confirmar o recebimento. Atualize a lista antes de tentar novamente.'
+    );
+
+    botao.disabled = false;
+
+    botao.textContent = 'Confirmar recebimento';
+
+  }
+
+}
+
+  
+// FORMULÁRIOS FINANCEIROS
+
+function exibirFormularioFinanceiro(tipo) {
+
+  if (
+    !usuarioAtual ||
+    usuarioAtual.perfil !== 'Administrador'
+  ) return;
+
+  if (!['despesa', 'rendimento'].includes(tipo)) return;
+
+  const despesa = tipo === 'despesa';
+
+  const conteudo =
+    document.getElementById('conteudoModulo');
+
+  conteudo.innerHTML = `
+
+    <form id="formFinanceiro"
+          onsubmit="enviarFinanceiro(event, '${tipo}')"
+          style="display:grid;gap:15px;text-align:left;">
+
+      <label>
+
+        ${despesa ? 'Valor da despesa' : 'Valor do rendimento'} (R$)
+
+        <input
+          id="valorFinanceiro"
+          type="number"
+          min="0.01"
+          step="0.01"
+          inputmode="decimal"
+          placeholder="0,00"
+          required>
+
+      </label>
+
+      <label>
+
+        ${despesa ? 'Descrição da despesa' : 'Observação'}
+
+        <textarea
+          id="descricaoFinanceiro"
+          rows="3"
+          maxlength="250"
+          placeholder="${despesa
+            ? 'Ex.: Compra de doces para a campanha'
+            : 'Ex.: Rendimento do cofrinho Mercado Pago'}"
+          required></textarea>
+
+      </label>
+
+      <p style="color:#215B38;font-size:14px;">
+
+        ${despesa
+          ? 'A descrição e o valor da despesa serão divulgados na prestação de contas.'
+          : 'O rendimento será contabilizado separadamente das doações.'}
+
+      </p>
+
+      <label>
+
+        <input
+          id="conferidoFinanceiro"
+          type="checkbox"
+          required>
+
+        Confirmo que conferi o valor informado.
+
+      </label>
+
+      <button
+        id="salvarFinanceiro"
+        type="submit"
+        class="botao">
+
+        ${despesa ? 'Registrar despesa' : 'Registrar rendimento'}
+
+      </button>
+
+      <p id="resultadoFinanceiro"
+         role="status"
+         style="font-weight:bold;">
+      </p>
+
+    </form>
+
+  `;
+
+}
+
+
+// ENVIO DOS REGISTROS FINANCEIROS
+
+async function enviarFinanceiro(event, tipo) {
+
+  event.preventDefault();
+
+  if (
+    !usuarioAtual ||
+    usuarioAtual.perfil !== 'Administrador'
+  ) return;
+
+  if (!['despesa', 'rendimento'].includes(tipo)) return;
+
+  const formulario =
+    document.getElementById('formFinanceiro');
+
+  const botao =
+    document.getElementById('salvarFinanceiro');
+
+  const mensagem =
+    document.getElementById('resultadoFinanceiro');
+
+  if (botao.disabled) return;
+
+  const valor = Number(
+    document.getElementById('valorFinanceiro').value
+  );
+
+  const descricao = document
+    .getElementById('descricaoFinanceiro')
+    .value.trim();
+
+  const conferido = document
+    .getElementById('conferidoFinanceiro')
+    .checked;
+
+  mensagem.style.color = '#A51F24';
+
+  if (!Number.isFinite(valor) || valor < 0.01) {
+
+    mensagem.textContent = 'Informe um valor válido.';
+
+    return;
+
+  }
+
+  if (!descricao) {
+
+    mensagem.textContent = 'Informe a descrição.';
+
+    return;
+
+  }
+
+  if (!conferido) {
+
+    mensagem.textContent = 'Confirme o valor informado.';
+
+    return;
+
+  }
+
+  const despesa = tipo === 'despesa';
+
+  if (!formulario.dataset.idRegistro) {
+
+    formulario.dataset.idRegistro =
+      window.crypto.randomUUID();
+
+  }
+
+  const dados = {
+
+    id: formulario.dataset.idRegistro,
+    valor: valor
+
+  };
+
+  if (despesa) {
+
+    dados.descricao = descricao;
+
+  } else {
+
+    dados.observacao = descricao;
+
+  }
+
+  botao.disabled = true;
+
+  mensagem.style.color = '#215B38';
+
+  mensagem.textContent = 'Registrando...';
+
+  try {
+
+    const resultado = await chamarAPI(
+
+      despesa
+        ? 'registrarDespesa'
+        : 'registrarRendimento',
+
+      dados
+
+    );
+
+    if (!resultado.sucesso) {
+
+      throw new Error(
+        resultado.mensagem || 'Falha no registro.'
+      );
+
+    }
+
+    mensagem.style.color = '#215B38';
+
+    mensagem.textContent =
+      resultado.mensagem || 'Registro efetuado com sucesso!';
+
+    formulario.reset();
+
+    delete formulario.dataset.idRegistro;
+
+  } catch (erro) {
+
+    mensagem.style.color = '#A51F24';
+
+    mensagem.textContent =
+      'Não foi possível confirmar o registro. Tente novamente sem alterar os dados.';
+
+  } finally {
+
+    botao.disabled = false;
+
+  }
+
+}
+
+  
+// RESUMO FINANCEIRO
+
+async function exibirResumoFinanceiro() {
+
+  if (
+    !usuarioAtual ||
+    usuarioAtual.perfil !== 'Administrador'
+  ) return;
+
+  const conteudo =
+    document.getElementById('conteudoModulo');
+
+  conteudo.innerHTML = `
+    <div id="painelFinanceiro">
+      Consultando informações financeiras...
+    </div>
+  `;
+
+  const painel =
+    document.getElementById('painelFinanceiro');
+
+  try {
+
+    const resultado = await chamarAPI(
+      'consultarFinanceiro'
+    );
+
+    if (!resultado.sucesso) {
+
+      throw new Error('Falha na consulta.');
+
+    }
+
+    const moeda = valor => {
+
+      const numero = Number(valor);
+
+      if (!Number.isFinite(numero)) {
+        throw new Error('Valor financeiro inválido.');
+      }
+
+      return numero.toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+      });
+
+    };
+
+    painel.innerHTML = `
+
+      <div style="
+        background:#215B38;
+        color:white;
+        padding:25px;
+        border-radius:12px;
+        margin-bottom:15px;
+        text-align:center;">
+
+        <p>Saldo disponível</p>
+
+        <strong style="font-size:32px;">
+          ${moeda(resultado.saldo)}
+        </strong>
+
+      </div>
+
+      <div style="
+        display:grid;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:12px;">
+
+        ${cartaoFinanceiro(
+          '💵 Dinheiro',
+          moeda(resultado.dinheiro),
+          '#215B38'
+        )}
+
+        ${cartaoFinanceiro(
+          '📲 Pix',
+          moeda(resultado.pix),
+          '#215B38'
+        )}
+
+        ${cartaoFinanceiro(
+          '🎁 Total arrecadado',
+          moeda(resultado.arrecadacao),
+          '#215B38'
+        )}
+
+        ${cartaoFinanceiro(
+          '💰 Rendimentos',
+          moeda(resultado.rendimentos),
+          '#215B38'
+        )}
+
+        ${cartaoFinanceiro(
+          '🧾 Despesas',
+          moeda(resultado.despesas),
+          '#A51F24'
+        )}
+
+        ${cartaoFinanceiro(
+          '📋 Dinheiro pendente',
+          moeda(resultado.dinheiroPendente),
+          '#946200'
+        )}
+
+      </div>
+
+      <p style="margin:20px 0;">
+
+        Doações confirmadas:
+        <strong>
+          ${Number(resultado.quantidadeDoacoes)}
+        </strong>
+
+      </p>
+
+      <button
+        class="botao"
+        style="
+          background:#215B38;
+          color:white;
+          border:none;
+          padding:14px;
+          border-radius:8px;
+          font-weight:bold;"
+        onclick="exibirResumoFinanceiro()">
+
+        Atualizar resumo
+
+      </button>
+
+    `;
+
+  } catch (erro) {
+
+    painel.textContent =
+      'Não foi possível consultar o resumo financeiro.';
+
+  }
+
+}
+
+
+// CARTÕES DO RESUMO FINANCEIRO
+
+function cartaoFinanceiro(titulo, valor, cor) {
+
+  return `
+
+    <div style="
+      background:#FFF5DF;
+      border:1px solid #E8BD63;
+      border-radius:10px;
+      padding:15px 8px;
+      text-align:center;">
+
+      <p style="
+        color:#333;
+        font-size:13px;
+        margin-bottom:8px;">
+
+        ${titulo}
+
+      </p>
+
+      <strong style="
+        color:${cor};
+        font-size:20px;">
+
+        ${valor}
+
+      </strong>
+
+    </div>
+
+  `;
+
+}
+
+  
+// FORMULÁRIO DE ATUALIZAÇÃO DE KITS
+
+function exibirFormularioKits() {
+
+  if (
+    !usuarioAtual ||
+    usuarioAtual.perfil !== 'Administrador'
+  ) return;
+
+  const conteudo =
+    document.getElementById('conteudoModulo');
+
+  conteudo.innerHTML = `
+
+    <form onsubmit="enviarKits(event)"
+          style="display:grid;gap:15px;text-align:left;">
+
+      <label>
+
+        Total de kits montados
+
+        <input
+          id="quantidadeKits"
+          type="number"
+          min="0"
+          step="1"
+          inputmode="numeric"
+          placeholder="0"
+          required>
+
+      </label>
+
+      <p style="color:#215B38;font-size:14px;">
+
+        Informe o total acumulado de kits montados,
+        e não somente a quantidade montada hoje.
+
+        Exemplo: se havia 100 kits e foram montados
+        mais 50, informe 150.
+
+      </p>
+
+      <button
+        id="salvarKits"
+        type="submit"
+        class="botao">
+
+        Atualizar total de kits
+
+      </button>
+
+      <p id="resultadoKits"
+         role="status"
+         style="font-weight:bold;">
+      </p>
+
+    </form>
+
+  `;
+
+}
+
+
+// ENVIO DA ATUALIZAÇÃO DE KITS
+
+async function enviarKits(event) {
+
+  event.preventDefault();
+
+  if (
+    !usuarioAtual ||
+    usuarioAtual.perfil !== 'Administrador'
+  ) return;
+
+  const campo =
+    document.getElementById('quantidadeKits');
+
+  const botao =
+    document.getElementById('salvarKits');
+
+  const mensagem =
+    document.getElementById('resultadoKits');
+
+  if (botao.disabled) return;
+
+  const quantidade = Number(campo.value);
+
+  if (
+    campo.value.trim() === '' ||
+    !Number.isSafeInteger(quantidade) ||
+    quantidade < 0
+  ) {
+
+    mensagem.style.color = '#A51F24';
+
+    mensagem.textContent =
+      'Informe uma quantidade válida.';
+
+    return;
+
+  }
+
+  if (!window.confirm(
+    'Confirma o total de ' + quantidade + ' kits montados?'
+  )) return;
+
+  botao.disabled = true;
+
+  mensagem.style.color = '#215B38';
+
+  mensagem.textContent = 'Atualizando kits...';
+
+  try {
+
+    const resultado = await chamarAPI(
+
+      'atualizarKits',
+
+      { quantidade: quantidade }
+
+    );
+
+    if (!resultado.sucesso) {
+
+      throw new Error('Falha na atualização.');
+
+    }
+
+    mensagem.style.color = '#215B38';
+
+    mensagem.textContent =
+      'Total atualizado: ' + quantidade + ' kits montados!';
+
+  } catch (erro) {
+
+    mensagem.style.color = '#A51F24';
+
+    mensagem.textContent =
+      'Não foi possível confirmar a atualização.';
+
+  } finally {
+
+    botao.disabled = false;
+
+  }
+
+}
+
+  
+// FORMULÁRIO DE DOCES COMPRADOS
+
+async function exibirFormularioCompras() {
+
+  if (
+    !usuarioAtual ||
+    usuarioAtual.perfil !== 'Administrador'
+  ) return;
+
+  const conteudo =
+    document.getElementById('conteudoModulo');
+
+  conteudo.innerHTML = `
+
+    <form id="formCompras"
+          onsubmit="enviarCompraDoces(event)"
+          style="display:grid;gap:15px;text-align:left;">
+
+      <label>
+
+        Despesa vinculada
+
+        <select id="despesaCompra" required>
+          <option value="">
+            Carregando despesas...
+          </option>
+        </select>
+
+      </label>
+
+      <label>
+
+        Produto
+
+        <select id="produtoCompra" required>
+
+          <option value="">Selecione</option>
+          <option>Bala</option>
+          <option>Pirulito</option>
+          <option>Chiclete</option>
+          <option>Chocolate</option>
+          <option>Bombom</option>
+          <option>Paçoca</option>
+          <option>Outros</option>
+
+        </select>
+
+      </label>
+
+      <label>
+
+        Embalagem
+
+        <select id="embalagemCompra" required>
+
+          <option value="">Selecione</option>
+          <option>Pacote</option>
+          <option>Caixa</option>
+          <option>Unidade</option>
+          <option>Saco</option>
+
+        </select>
+
+      </label>
+
+      <label>
+
+        Quantidade
+
+        <input
+          id="quantidadeCompra"
+          type="number"
+          min="1"
+          step="1"
+          inputmode="numeric"
+          required>
+
+      </label>
+
+      <p style="color:#215B38;font-size:14px;">
+
+        Os doces serão adicionados ao estoque.
+        O valor da despesa não será descontado novamente.
+
+      </p>
+
+      <button
+        id="salvarCompra"
+        type="submit"
+        class="botao"
+        disabled>
+
+        Registrar doces comprados
+
+      </button>
+
+      <p id="resultadoCompra"
+         role="status"
+         style="font-weight:bold;">
+      </p>
+
+    </form>
+
+  `;
+
+  const seletor =
+    document.getElementById('despesaCompra');
+
+  const botao =
+    document.getElementById('salvarCompra');
+
+  const mensagem =
+    document.getElementById('resultadoCompra');
+
+  try {
+
+    const resultado = await chamarAPI(
+      'consultarDespesasCompras'
+    );
+
+    if (!resultado.sucesso) {
+
+      throw new Error('Falha na consulta.');
+
+    }
+
+    seletor.innerHTML = '';
+
+    seletor.add(
+      new Option('Selecione a despesa', '')
+    );
+
+    for (const despesa of resultado.registros) {
+
+      const valor = Number(despesa.valor)
+        .toLocaleString('pt-BR', {
+          style: 'currency',
+          currency: 'BRL'
+        });
+
+      const data = new Date(despesa.data)
+        .toLocaleDateString('pt-BR');
+
+      seletor.add(
+
+        new Option(
+
+          data + ' - ' +
+          despesa.descricao + ' - ' +
+          valor,
+
+          despesa.id
+
+        )
+
+      );
+
+    }
+
+    if (resultado.registros.length === 0) {
+
+      mensagem.textContent =
+        'Registre uma despesa antes de adicionar os doces.';
+
+      return;
+
+    }
+
+    botao.disabled = false;
+
+  } catch (erro) {
+
+    mensagem.style.color = '#A51F24';
+
+    mensagem.textContent =
+      'Não foi possível consultar as despesas.';
+
+  }
+
+}
+
+
+// ENVIO DOS DOCES COMPRADOS
+
+async function enviarCompraDoces(event) {
+
+  event.preventDefault();
+
+  if (
+    !usuarioAtual ||
+    usuarioAtual.perfil !== 'Administrador'
+  ) return;
+
+  const formulario =
+    document.getElementById('formCompras');
+
+  const botao =
+    document.getElementById('salvarCompra');
+
+  const mensagem =
+    document.getElementById('resultadoCompra');
+
+  if (botao.disabled) return;
+
+  const idDespesa =
+    document.getElementById('despesaCompra').value;
+
+  const produto =
+    document.getElementById('produtoCompra').value;
+
+  const embalagem =
+    document.getElementById('embalagemCompra').value;
+
+  const quantidade = Number(
+    document.getElementById('quantidadeCompra').value
+  );
+
+  mensagem.style.color = '#A51F24';
+
+  if (!idDespesa || !produto || !embalagem) {
+
+    mensagem.textContent =
+      'Preencha todos os campos.';
+
+    return;
+
+  }
+
+  if (
+    !Number.isSafeInteger(quantidade) ||
+    quantidade <= 0
+  ) {
+
+    mensagem.textContent =
+      'Informe uma quantidade válida.';
+
+    return;
+
+  }
+
+  if (!formulario.dataset.idRegistro) {
+
+    formulario.dataset.idRegistro =
+      window.crypto.randomUUID();
+
+  }
+
+  const dados = {
+
+    id: formulario.dataset.idRegistro,
+    idDespesa: idDespesa,
+    produto: produto,
+    embalagem: embalagem,
+    quantidade: quantidade
+
+  };
+
+  botao.disabled = true;
+
+  mensagem.style.color = '#215B38';
+
+  mensagem.textContent = 'Registrando compra...';
+
+  try {
+
+    const resultado = await chamarAPI(
+      'registrarCompraDoces',
+      dados
+    );
+
+    if (!resultado.sucesso) {
+
+      throw new Error('Falha no registro.');
+
+    }
+
+    mensagem.style.color = '#215B38';
+
+    mensagem.textContent =
+      resultado.mensagem ||
+      'Doces comprados registrados!';
+
+    formulario.reset();
+
+    document.getElementById('despesaCompra')
+      .value = idDespesa;
+
+    delete formulario.dataset.idRegistro;
+
+  } catch (erro) {
+
+    mensagem.style.color = '#A51F24';
+
+    mensagem.textContent =
+      'Não foi possível confirmar o registro. ' +
+      'Tente novamente sem alterar os dados.';
+
+  } finally {
+
+    botao.disabled = false;
+
+  }
+
+}
+
+  
+// CONSULTA DE ESTOQUE
+
+async function exibirEstoque() {
+
+  if (
+    !usuarioAtual ||
+    usuarioAtual.perfil !== 'Administrador'
+  ) return;
+
+  const conteudo =
+    document.getElementById('conteudoModulo');
+
+  conteudo.innerHTML = `
+
+    <p style="color:#215B38;font-size:14px;">
+
+      Total acumulado de doces recebidos
+      por doações e compras da campanha.
+
+    </p>
+
+    <div id="painelEstoque"
+         style="overflow-x:auto;">
+
+      Consultando estoque...
+
+    </div>
+
+    <button
+      class="botao"
+      style="
+        background:#215B38;
+        color:white;
+        border:none;
+        padding:14px;
+        border-radius:8px;
+        font-weight:bold;
+        margin-top:20px;"
+      onclick="exibirEstoque()">
+
+      Atualizar estoque
+
+    </button>
+
+  `;
+
+  const painel =
+    document.getElementById('painelEstoque');
+
+  try {
+
+    const resultado = await chamarAPI(
+      'consultarEstoque'
+    );
+
+    if (!resultado.sucesso) {
+
+      throw new Error('Falha na consulta.');
+
+    }
+
+    if (resultado.registros.length === 0) {
+
+      painel.textContent =
+        'Nenhum doce registrado no estoque.';
+
+      return;
+
+    }
+
+    painel.innerHTML = `
+
+      <table style="
+        width:100%;
+        border-collapse:collapse;
+        font-size:13px;
+        color:#333;">
+
+        <thead style="
+          background:#215B38;
+          color:white;">
+
+          <tr>
+
+            <th style="padding:10px;">Produto</th>
+            <th style="padding:10px;">Embalagem</th>
+            <th style="padding:10px;">Doação</th>
+            <th style="padding:10px;">Compra</th>
+            <th style="padding:10px;">Total</th>
+
+          </tr>
+
+        </thead>
+
+        <tbody id="linhasEstoque"></tbody>
+
+      </table>
+
+    `;
+
+    const corpo =
+      painel.querySelector('#linhasEstoque');
+
+    resultado.registros.forEach((item, indice) => {
+
+      const linha = document.createElement('tr');
+
+      linha.style.background =
+        indice % 2 === 0
+          ? '#FFF5DF'
+          : '#FFFFFF';
+
+      const valores = [
+
+        item.produto,
+        item.embalagem,
+        item.doacoes,
+        item.compras,
+        item.total
+
+      ];
+
+      valores.forEach((valor, coluna) => {
+
+        const celula =
+          document.createElement('td');
+
+        celula.textContent = String(valor);
+
+        celula.style.padding = '12px 8px';
+
+        celula.style.borderBottom =
+          '1px solid #E8BD63';
+
+        celula.style.textAlign =
+          coluna >= 2 ? 'center' : 'left';
+
+        if (coluna === 4) {
+
+          celula.style.fontWeight = 'bold';
+
+          celula.style.color = '#215B38';
+
+        }
+
+        linha.appendChild(celula);
+
+      });
+
+      corpo.appendChild(linha);
+
+    });
+
+  } catch (erro) {
+
+    painel.style.color = '#A51F24';
+
+    painel.textContent =
+      'Não foi possível consultar o estoque.';
+
+  }
+
+}
+
+  
+// CONSULTA DOS MEUS REGISTROS
+
+async function exibirMeusRegistros() {
+
+  if (!usuarioAtual || !tokenSessao) return;
+
+  const conteudo =
+    document.getElementById('conteudoModulo');
+
+  conteudo.innerHTML = `
+
+    <p style="color:#215B38;font-size:14px;">
+
+      Acompanhe as doações registradas
+      pela sua conta.
+
+    </p>
+
+    <div id="resumoMeusRegistros"></div>
+
+    <div style="margin:15px 0;text-align:left;">
+
+      <label>
+
+        Filtrar por situação
+
+        <select id="filtroMeusRegistros">
+
+          <option value="">Todos os registros</option>
+          <option value="Confirmado">Confirmados</option>
+          <option value="Pendente">Pendentes</option>
+          <option value="Cancelado">Cancelados</option>
+
+        </select>
+
+      </label>
+
+    </div>
+
+    <div id="listaMeusRegistros">
+
+      Consultando registros...
+
+    </div>
+
+    <button
+      class="botao"
+      style="
+        background:#215B38;
+        color:white;
+        border:none;
+        padding:14px;
+        border-radius:8px;
+        font-weight:bold;
+        margin-top:20px;"
+      onclick="exibirMeusRegistros()">
+
+      Atualizar meus registros
+
+    </button>
+
+  `;
+
+  const resumo =
+    document.getElementById('resumoMeusRegistros');
+
+  const lista =
+    document.getElementById('listaMeusRegistros');
+
+  const filtro =
+    document.getElementById('filtroMeusRegistros');
+
+  try {
+
+    const resultado = await chamarAPI(
+      'consultarMeusRegistros'
+    );
+
+    if (!resultado.sucesso) {
+
+      throw new Error('Falha na consulta.');
+
+    }
+
+    resumo.innerHTML = `
+
+      <div style="
+        display:grid;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:10px;
+        margin:15px 0;">
+
+        ${cartaoFinanceiro(
+          'Total de registros',
+          Number(resultado.quantidade),
+          '#215B38'
+        )}
+
+        ${cartaoFinanceiro(
+          'Confirmados',
+          Number(resultado.confirmados),
+          '#215B38'
+        )}
+
+        ${cartaoFinanceiro(
+          'Pendentes',
+          Number(resultado.pendentes),
+          '#946200'
+        )}
+
+        ${cartaoFinanceiro(
+          'Cancelados',
+          Number(resultado.cancelados),
+          '#A51F24'
+        )}
+
+      </div>
+
+    `;
+
+    const renderizar = () => {
+
+      const situacao = filtro.value;
+
+      const registros = resultado.registros
+        .filter(r =>
+          !situacao || r.status === situacao
+        );
+
+      renderizarMeusRegistros_(
+        lista,
+        registros
+      );
+
+    };
+
+    filtro.addEventListener(
+      'change',
+      renderizar
+    );
+
+    renderizar();
+
+  } catch (erro) {
+
+    lista.style.color = '#A51F24';
+
+    lista.textContent =
+      'Não foi possível consultar seus registros.';
+
+  }
+
+}
+
+
+// EXIBIR LISTA DOS REGISTROS
+
+function renderizarMeusRegistros_(lista, registros) {
+
+  lista.innerHTML = '';
+
+  if (registros.length === 0) {
+
+    lista.textContent =
+      'Nenhum registro encontrado.';
+
+    return;
+
+  }
+
+  for (const registro of registros) {
+
+    const cartao = document.createElement('div');
+
+    cartao.style.cssText = `
+      background:#FFF5DF;
+      border:1px solid #E8BD63;
+      border-radius:10px;
+      padding:15px;
+      margin-bottom:12px;
+      text-align:left;
+      color:#333;
+    `;
+
+    const cabecalho = document.createElement('div');
+
+    cabecalho.style.cssText = `
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:8px;
+    `;
+
+    const titulo = document.createElement('strong');
+
+    titulo.textContent =
+
+      registro.tipo === 'Doces'
+        ? '🍬 Doação de doces'
+        : registro.tipo === 'Pix'
+          ? '📲 Doação via Pix'
+          : '💵 Doação em dinheiro';
+
+    const status = document.createElement('span');
+
+    const cores = {
+
+      Confirmado: '#215B38',
+
+      Pendente: '#946200',
+
+      Cancelado: '#A51F24'
+
+    };
+
+    status.textContent = registro.status;
+
+    status.style.cssText = `
+      background:${cores[registro.status] || '#666'};
+      color:white;
+      padding:5px 10px;
+      border-radius:6px;
+      font-size:12px;
+      font-weight:bold;
+    `;
+
+    cabecalho.appendChild(titulo);
+
+    cabecalho.appendChild(status);
+
+    cartao.appendChild(cabecalho);
+
+
+    // VALOR OU QUANTIDADE
+
+    const detalhe = document.createElement('p');
+
+    detalhe.style.cssText = `
+      font-size:20px;
+      font-weight:bold;
+      color:#215B38;
+      margin:12px 0;
+    `;
+
+    if (registro.tipo === 'Doces') {
+
+      detalhe.textContent =
+
+        registro.quantidade + ' x ' +
+        registro.embalagem + ' - ' +
+        registro.produto;
+
+    } else {
+
+      detalhe.textContent = Number(registro.valor)
+        .toLocaleString('pt-BR', {
+
+          style: 'currency',
+
+          currency: 'BRL'
+
+        });
+
+    }
+
+    cartao.appendChild(detalhe);
+
+
+    // DOADOR
+
+    const doador = document.createElement('p');
+
+    doador.textContent =
+      'Doador: ' + registro.doador;
+
+    doador.style.fontSize = '13px';
+
+    cartao.appendChild(doador);
+
+
+    // DATA E HORÁRIO
+
+    const data = document.createElement('p');
+
+    data.textContent = new Date(registro.data)
+      .toLocaleString('pt-BR', {
+        timeZone: 'America/Sao_Paulo'
+      });
+
+    data.style.cssText = `
+      font-size:12px;
+      color:#666;
+      margin-top:8px;
+    `;
+
+    cartao.appendChild(data);
+
+    lista.appendChild(cartao);
+
+  }
+
+}
+
+  
+// CONSULTA E CANCELAMENTO DE REGISTROS
+
+async function exibirCancelamentos() {
+
+  if (
+    !usuarioAtual ||
+    usuarioAtual.perfil !== 'Administrador'
+  ) return;
+
+  const conteudo =
+    document.getElementById('conteudoModulo');
+
+  conteudo.innerHTML = `
+
+    <p style="color:#A51F24;font-size:14px;">
+
+      Os registros cancelados permanecem no
+      histórico, mas deixam de ser contabilizados.
+
+    </p>
+
+    <div style="display:grid;gap:12px;text-align:left;">
+
+      <label>
+
+        Pesquisar registro
+
+        <input
+          id="pesquisaCancelamentos"
+          type="search"
+          placeholder="Doador, descrição ou responsável">
+
+      </label>
+
+      <label>
+
+        Tipo de registro
+
+        <select id="tipoCancelamentos">
+
+          <option value="">Todos os tipos</option>
+          <option>Dinheiro</option>
+          <option>Pix</option>          
+          <option>Doces</option>
+          <option>Compra</option>
+          <option>Despesa</option>
+          <option>Rendimento</option>
+
+
+        </select>
+
+      </label>
+
+      <label>
+
+        Situação
+
+        <select id="statusCancelamentos">
+
+          <option value="">Todas as situações</option>
+          <option>Confirmado</option>
+          <option>Pendente</option>
+          <option>Cancelado</option>
+
+        </select>
+
+      </label>
+
+    </div>
+
+    <p id="totalCancelamentos"
+       style="margin:15px 0;font-weight:bold;">
+    </p>
+
+    <div id="listaCancelamentos">
+
+      Consultando registros...
+
+    </div>
+
+    <button
+      class="botao"
+      onclick="exibirCancelamentos()">
+
+      Atualizar registros
+
+    </button>
+
+  `;
+
+  const lista =
+    document.getElementById('listaCancelamentos');
+
+  const pesquisa =
+    document.getElementById('pesquisaCancelamentos');
+
+  const tipo =
+    document.getElementById('tipoCancelamentos');
+
+  const status =
+    document.getElementById('statusCancelamentos');
+
+  const total =
+    document.getElementById('totalCancelamentos');
+
+  try {
+
+    const resultado = await chamarAPI(
+      'consultarRegistrosAdmin'
+    );
+
+    if (!resultado.sucesso) {
+
+      throw new Error('Falha na consulta.');
+
+    }
+
+    const normalizar = valor =>
+
+      String(valor || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim();
+
+    const renderizar = () => {
+
+      const termo = normalizar(pesquisa.value);
+
+      const registros = resultado.registros.filter(r => {
+
+        const texto = normalizar([
+
+          r.descricao,
+          r.responsavel,
+          r.produto,
+          r.embalagem,
+          r.tipo,
+          r.id
+
+        ].join(' '));
+
+        return (
+
+          (!termo || texto.includes(termo)) &&
+
+          (!tipo.value || r.tipo === tipo.value) &&
+
+          (!status.value || r.status === status.value)
+
+        );
+
+      });
+
+      total.textContent =
+        registros.length + ' registro(s) encontrado(s)';
+
+      renderizarCancelamentos_(
+        lista,
+        registros
+      );
+
+    };
+
+    pesquisa.addEventListener('input', renderizar);
+
+    tipo.addEventListener('change', renderizar);
+
+    status.addEventListener('change', renderizar);
+
+    renderizar();
+
+  } catch (erro) {
+
+    lista.style.color = '#A51F24';
+
+    lista.textContent =
+      'Não foi possível consultar os registros.';
+
+  }
+
+}
+
+  
+// EXIBIR REGISTROS ADMINISTRATIVOS
+
+function renderizarCancelamentos_(lista, registros) {
+
+  lista.innerHTML = '';
+
+  if (registros.length === 0) {
+
+    lista.textContent =
+      'Nenhum registro encontrado.';
+
+    return;
+
+  }
+
+  const icones = {
+
+    Dinheiro: '💵',
+    Pix: '📲',
+    Doces: '🍬',
+    Compra: '🛒',
+    Despesa: '🧾',
+    Rendimento: '💰'
+
+  };
+
+  const cores = {
+
+    Confirmado: '#215B38',
+    Pendente: '#946200',
+    Cancelado: '#A51F24'
+
+  };
+
+  for (const registro of registros) {
+
+    const cartao = document.createElement('div');
+
+    cartao.style.cssText = `
+      background:#FFF5DF;
+      border:1px solid #E8BD63;
+      border-radius:10px;
+      padding:15px;
+      margin-bottom:12px;
+      text-align:left;
+      color:#333;
+    `;
+
+    const cabecalho = document.createElement('div');
+
+    cabecalho.style.cssText = `
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:8px;
+    `;
+
+    const titulo = document.createElement('strong');
+
+    titulo.textContent =
+      (icones[registro.tipo] || '📋') +
+      ' ' + registro.tipo;
+
+    const situacao = document.createElement('span');
+
+    situacao.textContent = registro.status;
+
+    situacao.style.cssText = `
+      background:${cores[registro.status] || '#666'};
+      color:white;
+      padding:5px 10px;
+      border-radius:6px;
+      font-size:12px;
+      font-weight:bold;
+    `;
+
+    cabecalho.appendChild(titulo);
+
+    cabecalho.appendChild(situacao);
+
+    cartao.appendChild(cabecalho);
+
+
+    // VALOR OU QUANTIDADE
+
+    const detalhe = document.createElement('p');
+
+    detalhe.style.cssText = `
+      font-size:20px;
+      font-weight:bold;
+      color:${registro.tipo === 'Despesa'
+        ? '#A51F24'
+        : '#215B38'};
+      margin:12px 0;
+    `;
+
+    
+if (
+  registro.tipo === 'Doces' ||
+  registro.tipo === 'Compra'
+) {
+
+
+      detalhe.textContent =
+
+        registro.quantidade + ' x ' +
+        registro.embalagem + ' - ' +
+        registro.produto;
+
+    } else {
+
+      detalhe.textContent = Number(registro.valor)
+        .toLocaleString('pt-BR', {
+
+          style: 'currency',
+          currency: 'BRL'
+
+        });
+
+    }
+
+    cartao.appendChild(detalhe);
+
+
+    // INFORMAÇÕES DO REGISTRO
+
+    const informacoes = [
+
+      registro.descricao,
+
+      'Responsável: ' + registro.responsavel,
+
+      new Date(registro.data).toLocaleString(
+        'pt-BR',
+        { timeZone: 'America/Sao_Paulo' }
+      )
+
+    ];
+
+    for (const informacao of informacoes) {
+
+      const texto = document.createElement('p');
+
+      texto.textContent = informacao;
+
+      texto.style.cssText = `
+        font-size:13px;
+        margin:8px 0;
+      `;
+
+      cartao.appendChild(texto);
+
+    }
+
+
+    // BOTÃO DE CANCELAMENTO
+
+    if (
+      registro.status === 'Confirmado' ||
+      registro.status === 'Pendente'
+    ) {
+
+      const botao = document.createElement('button');
+
+      botao.type = 'button';
+
+      botao.textContent = 'Cancelar registro';
+
+      botao.style.cssText = `
+        width:100%;
+        background:#A51F24;
+        color:white;
+        border:none;
+        padding:12px;
+        border-radius:8px;
+        font-weight:bold;
+        cursor:pointer;
+        margin-top:10px;
+      `;
+
+      botao.onclick = () =>
+
+        solicitarCancelamento_(registro, botao);
+
+      cartao.appendChild(botao);
+
+    }
+
+    lista.appendChild(cartao);
+
+  }
+
+}
+
+  
+// EXECUTAR CANCELAMENTO ADMINISTRATIVO
+
+async function solicitarCancelamento_(registro, botao) {
+
+  if (
+    !usuarioAtual ||
+    usuarioAtual.perfil !== 'Administrador'
+  ) return;
+
+  if (botao.disabled) return;
+
+  const motivo = window.prompt(
+
+    'Informe o motivo do cancelamento:'
+
+  );
+
+  if (motivo === null) return;
+
+  const justificativa = motivo.trim();
+
+  if (!justificativa) {
+
+    window.alert(
+      'O motivo do cancelamento é obrigatório.'
+    );
+
+    return;
+
+  }
+
+  let aviso =
+
+    'Confirma o cancelamento deste registro?\n\n' +
+
+    'Tipo: ' + registro.tipo + '\n' +
+
+    'Descrição: ' + registro.descricao + '\n' +
+
+    'Motivo: ' + justificativa;
+
+  if (registro.tipo === 'Despesa') {
+
+    aviso +=
+
+      '\n\nATENÇÃO: os doces comprados vinculados ' +
+
+      'a esta despesa também serão desconsiderados.';
+
+  }
+
+  aviso +=
+
+    '\n\nO registro permanecerá no histórico.';
+
+  if (!window.confirm(aviso)) return;
+
+  botao.disabled = true;
+
+  botao.textContent = 'Cancelando...';
+
+  try {
+
+    const doces =
+      registro.origem === 'DOACOES_DOCES';
+
+    const dados = {
+
+      id: registro.id,
+
+      tipo: registro.origem,
+
+      motivo: justificativa
+
+    };
+
+    
+const resultado = await chamarAPI(
+
+  registro.origem === 'ESTOQUE'
+
+    ? 'cancelarCompraDoces'
+
+    : doces
+
+      ? 'cancelarDoces'
+
+      : 'cancelarRegistro',
+
+  dados
+
+);
+
+
+    if (!resultado.sucesso) {
+
+      throw new Error('Falha no cancelamento.');
+
+    }
+
+    window.alert(
+      'Registro cancelado com sucesso!'
+    );
+
+    if (botao.isConnected) {
+
+      await exibirCancelamentos();
+
+    }
+
+  } catch (erro) {
+
+    window.alert(
+
+      'Não foi possível confirmar o cancelamento. ' +
+
+      'Atualize a consulta antes de tentar novamente.'
+
+    );
+
+  } finally {
+
+    botao.disabled = false;
+
+    botao.textContent = 'Cancelar registro';
+
+  }
+
+}
+
+  
+// HISTÓRICO DE ATIVIDADES
+
+async function exibirAuditoria() {
+
+  if (
+    !usuarioAtual ||
+    usuarioAtual.perfil !== 'Administrador'
+  ) return;
+
+  const conteudo =
+    document.getElementById('conteudoModulo');
+
+  conteudo.innerHTML = `
+
+    <p style="color:#215B38;font-size:14px;">
+      Acompanhe todas as operações realizadas
+      no sistema da campanha.
+    </p>
+
+    <div style="display:grid;gap:12px;text-align:left;">
+
+      <label>
+        Pesquisar atividade
+        <input
+          id="pesquisaAuditoria"
+          type="search"
+          placeholder="Responsável, ação ou justificativa">
+      </label>
+
+      <label>
+        Tipo de operação
+        <select id="acaoAuditoria">
+          <option value="">Todas as operações</option>
+        </select>
+      </label>
+
+      <label>
+        Data inicial
+        <input id="inicioAuditoria" type="date">
+      </label>
+
+      <label>
+        Data final
+        <input id="fimAuditoria" type="date">
+      </label>
+
+    </div>
+
+    <p id="totalAuditoria"
+       style="margin:15px 0;font-weight:bold;">
+    </p>
+
+    <div id="listaAuditoria">
+      Consultando histórico...
+    </div>
+
+    <button
+      class="botao"
+      style="
+        background:#215B38;
+        color:white;
+        border:none;
+        padding:14px;
+        border-radius:8px;
+        font-weight:bold;
+        margin-top:15px;"
+      onclick="exibirAuditoria()">
+
+      Atualizar histórico
+
+    </button>
+
+  `;
+
+  const lista =
+    document.getElementById('listaAuditoria');
+
+  const pesquisa =
+    document.getElementById('pesquisaAuditoria');
+
+  const acao =
+    document.getElementById('acaoAuditoria');
+
+  const inicio =
+    document.getElementById('inicioAuditoria');
+
+  const fim =
+    document.getElementById('fimAuditoria');
+
+  const total =
+    document.getElementById('totalAuditoria');
+
+  try {
+
+    const resultado = await chamarAPI(
+      'consultarAuditoria'
+    );
+
+    if (!resultado.sucesso) {
+
+      throw new Error('Falha na consulta.');
+
+    }
+
+    for (const operacao of resultado.acoes) {
+
+      const opcao = document.createElement('option');
+
+      opcao.value = operacao;
+
+      opcao.textContent =
+        operacao.replace(/_/g, ' ');
+
+      acao.appendChild(opcao);
+
+    }
+
+    const normalizar = valor =>
+
+      String(valor || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim();
+
+    const renderizar = () => {
+
+      const termo = normalizar(pesquisa.value);
+
+      if (
+        inicio.value &&
+        fim.value &&
+        inicio.value > fim.value
+      ) {
+
+        total.textContent = '';
+
+        lista.textContent =
+          'A data inicial deve ser anterior ou igual à final.';
+
+        return;
+
+      }
+
+      const registros = resultado.registros.filter(r => {
+
+        const texto = normalizar([
+
+          r.responsavel,
+          r.email,
+          r.acao,
+          r.acao.replace(/_/g, ' '),
+          r.referencia,
+          r.motivo
+
+        ].join(' '));
+
+        const data = new Intl.DateTimeFormat('sv-SE', {
+          timeZone: 'America/Sao_Paulo',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).format(new Date(r.data));
+
+        return (
+
+          (!termo || texto.includes(termo)) &&
+
+          (!acao.value || r.acao === acao.value) &&
+
+          (!inicio.value || data >= inicio.value) &&
+
+          (!fim.value || data <= fim.value)
+
+        );
+
+      });
+
+      total.textContent =
+        registros.length + ' atividade(s) encontrada(s)';
+
+      renderizarAuditoria_(lista, registros);
+
+    };
+
+    pesquisa.addEventListener('input', renderizar);
+
+    acao.addEventListener('change', renderizar);
+
+    inicio.addEventListener('change', renderizar);
+
+    fim.addEventListener('change', renderizar);
+
+    renderizar();
+
+  } catch (erro) {
+
+    lista.style.color = '#A51F24';
+
+    lista.textContent =
+      'Não foi possível consultar o histórico.';
+
+  }
+
+}
+
+  
+// EXIBIR ATIVIDADES DA AUDITORIA
+
+function renderizarAuditoria_(lista, registros) {
+
+  lista.innerHTML = '';
+
+  if (registros.length === 0) {
+
+    lista.textContent =
+      'Nenhuma atividade encontrada.';
+
+    return;
+
+  }
+
+  for (const registro of registros) {
+
+    const cancelamento =
+      registro.acao.startsWith('CANCELAR');
+
+    const cor = cancelamento
+      ? '#A51F24'
+      : '#215B38';
+
+    const cartao = document.createElement('div');
+
+    cartao.style.cssText = `
+      background:#FFF5DF;
+      border:1px solid #E8BD63;
+      border-left:5px solid ${cor};
+      border-radius:10px;
+      padding:15px;
+      margin-bottom:12px;
+      text-align:left;
+      color:#333;
+    `;
+
+    const titulo = document.createElement('strong');
+
+    titulo.textContent =
+
+      (cancelamento ? '❌ ' : '📋 ') +
+
+      registro.acao.replace(/_/g, ' ');
+
+    titulo.style.color = cor;
+
+    cartao.appendChild(titulo);
+
+    const informacoes = [
+
+      'Data: ' + new Date(registro.data)
+        .toLocaleString('pt-BR', {
+          timeZone: 'America/Sao_Paulo'
+        }),
+
+      'Responsável: ' + registro.responsavel,
+
+      'E-mail: ' + registro.email,
+
+      'Detalhes: ' + registro.motivo,
+
+      'Referência: ' + registro.referencia
+
+    ];
+
+    for (const informacao of informacoes) {
+
+      const texto = document.createElement('p');
+
+      texto.textContent = informacao;
+
+      texto.style.cssText = `
+        font-size:13px;
+        margin:8px 0;
+        overflow-wrap:anywhere;
+      `;
+
+      cartao.appendChild(texto);
+
+    }
+
+    lista.appendChild(cartao);
+
+  }
+
+}
+
+  
+// FORMULÁRIO DE PUBLICAÇÃO DE FOTOS
+
+function exibirFormularioFoto() {
+
+  if (!usuarioAtual || !tokenSessao) return;
+
+  const conteudo =
+    document.getElementById('conteudoModulo');
+
+  conteudo.innerHTML = `
+
+    <p style="color:#215B38;font-size:14px;">
+      Compartilhe os momentos da nossa campanha.
+    </p>
+
+    <form id="formPublicarFoto"
+          onsubmit="enviarFoto(event)"
+          style="display:grid;gap:15px;text-align:left;">
+
+      <label>
+
+        Selecionar foto
+
+        <input
+          id="arquivoFoto"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onchange="prepararFoto(event)"
+          required>
+
+      </label>
+
+      <div style="text-align:center;">
+
+        <img
+          id="previaFoto"
+          alt="Prévia da publicação"
+          style="
+            display:none;
+            max-width:100%;
+            max-height:350px;
+            border-radius:10px;
+            border:1px solid #E8BD63;">
+
+        <p id="informacaoFoto"
+           style="font-size:12px;color:#215B38;">
+        </p>
+
+      </div>
+
+      <label>
+
+        Legenda da publicação
+
+        <textarea
+          id="legendaFoto"
+          rows="3"
+          maxlength="300"
+          placeholder="Mais uma doação recebida!"
+          required></textarea>
+
+      </label>
+
+      <label>
+
+        Nome do doador (opcional)
+
+        <input
+          id="doadorFoto"
+          type="text"
+          maxlength="150"
+          placeholder="Nome do colaborador">
+
+      </label>
+
+      <label>
+
+        <input
+          id="autorizaNomeFoto"
+          type="checkbox">
+
+        O doador autorizou a divulgação do seu nome.
+
+      </label>
+
+      <label>
+
+        <input
+          id="autorizaImagemFoto"
+          type="checkbox"
+          required>
+
+        Confirmo que possuo autorização para
+        divulgar esta imagem.
+
+      </label>
+
+      <p style="
+        background:#FFF5DF;
+        border:1px solid #E8BD63;
+        padding:12px;
+        border-radius:8px;
+        font-size:13px;
+        color:#A51F24;">
+
+        ATENÇÃO: esta foto será publicada diretamente
+        no site da campanha. Não divulgue imagens
+        de crianças sem autorização dos responsáveis
+        legais, documentos ou informações pessoais.
+
+        Não inclua nomes na legenda sem autorização.
+
+      </p>
+
+      <button
+        id="botaoPublicarFoto"
+        type="submit"
+        class="botao"
+        disabled
+        style="
+          background:#215B38;
+          color:white;
+          border:none;
+          padding:14px;
+          border-radius:8px;
+          font-weight:bold;">
+
+        Publicar foto
+
+      </button>
+
+      <p id="resultadoFoto"
+         role="status"
+         style="font-weight:bold;">
+      </p>
+
+    </form>
+
+  `;
+
+}
+
+  
+// PREPARAR E COMPACTAR IMAGEM
+
+async function prepararFoto(event) {
+
+  const campo = event.target;
+
+  const arquivo = campo.files[0];
+
+  const formulario =
+    document.getElementById('formPublicarFoto');
+
+  const previa =
+    document.getElementById('previaFoto');
+
+  const informacao =
+    document.getElementById('informacaoFoto');
+
+  const botao =
+    document.getElementById('botaoPublicarFoto');
+
+  const mensagem =
+    document.getElementById('resultadoFoto');
+
+  botao.disabled = true;
+
+  previa.style.display = 'none';
+
+  previa.removeAttribute('src');
+
+  informacao.textContent = '';
+
+  mensagem.textContent = '';
+
+  delete formulario.dataset.imagem;
+
+  delete formulario.dataset.idRegistro;
+
+  const processamento = crypto.randomUUID();
+
+  formulario.dataset.processamento = processamento;
+
+  if (!arquivo) return;
+
+  let urlTemporaria;
+
+  try {
+
+    const formatos = [
+      'image/jpeg',
+      'image/png',
+      'image/webp'
+    ];
+
+    if (!formatos.includes(arquivo.type)) {
+
+      throw new Error(
+        'Selecione uma imagem JPG, PNG ou WEBP.'
+      );
+
+    }
+
+    if (arquivo.size > 20 * 1024 * 1024) {
+
+      throw new Error(
+        'A imagem original deve ter até 20 MB.'
+      );
+
+    }
+
+    informacao.textContent =
+      'Preparando imagem...';
+
+    urlTemporaria = URL.createObjectURL(arquivo);
+
+    const imagem = new Image();
+
+    imagem.src = urlTemporaria;
+
+    await imagem.decode();
+
+    const limite = 1600;
+
+    const escala = Math.min(
+
+      1,
+
+      limite / Math.max(
+        imagem.width,
+        imagem.height
+      )
+
+    );
+
+    const canvas = document.createElement('canvas');
+
+    canvas.width = Math.max(
+      1, Math.round(imagem.width * escala)
+    );
+
+    canvas.height = Math.max(
+      1, Math.round(imagem.height * escala)
+    );
+
+    const contexto = canvas.getContext('2d');
+
+    contexto.fillStyle = '#FFFFFF';
+
+    contexto.fillRect(
+      0, 0, canvas.width, canvas.height
+    );
+
+    contexto.drawImage(
+      imagem,
+      0,
+      0,
+      canvas.width,
+      canvas.height
+    );
+
+    let qualidade = 0.85;
+
+    let resultado;
+
+    let tamanho;
+
+    do {
+
+      resultado = canvas.toDataURL(
+        'image/jpeg',
+        qualidade
+      );
+
+      tamanho = Math.floor(
+
+        resultado.split(',')[1].length * 3 / 4
+
+      );
+
+      qualidade -= 0.10;
+
+    } while (
+
+      tamanho > 2 * 1024 * 1024 &&
+      qualidade >= 0.25
+
+    );
+
+    if (tamanho > 2 * 1024 * 1024) {
+
+      throw new Error(
+        'Não foi possível compactar a imagem.'
+      );
+
+    }
+
+    if (
+      !formulario.isConnected ||
+      formulario.dataset.processamento !== processamento
+    ) return;
+
+    formulario.dataset.imagem =
+      resultado.split(',')[1];
+
+    formulario.dataset.idRegistro =
+      crypto.randomUUID();
+
+    previa.src = resultado;
+
+    previa.style.display = 'inline-block';
+
+    informacao.textContent =
+
+      'Original: ' +
+
+      (arquivo.size / 1024).toFixed(0) +
+
+      ' KB | Compactada: ' +
+
+      (tamanho / 1024).toFixed(0) +
+
+      ' KB';
+
+    botao.disabled = false;
+
+  } catch (erro) {
+
+    if (
+      formulario.dataset.processamento !== processamento
+    ) return;
+
+    informacao.textContent = erro.message;
+
+    campo.value = '';
+
+    botao.disabled = true;
+
+  } finally {
+
+    if (urlTemporaria) {
+
+      URL.revokeObjectURL(urlTemporaria);
+
+    }
+
+  }
+
+}
+
+  
+// ENVIAR FOTO PARA PUBLICAÇÃO
+
+async function enviarFoto(event) {
+
+  event.preventDefault();
+
+  if (!usuarioAtual || !tokenSessao) return;
+
+  const formulario = event.target;
+
+  const botao =
+    document.getElementById('botaoPublicarFoto');
+
+  const mensagem =
+    document.getElementById('resultadoFoto');
+
+  if (botao.disabled) return;
+
+  const legenda =
+    document.getElementById('legendaFoto')
+      .value.trim();
+
+  const doador =
+    document.getElementById('doadorFoto')
+      .value.trim();
+
+  const autorizaImagem =
+    document.getElementById('autorizaImagemFoto')
+      .checked;
+
+  const autorizaNome =
+    document.getElementById('autorizaNomeFoto')
+      .checked;
+
+  mensagem.style.color = '#A51F24';
+
+  if (!formulario.dataset.imagem) {
+
+    mensagem.textContent =
+      'Selecione uma foto.';
+
+    return;
+
+  }
+
+  if (!legenda) {
+
+    mensagem.textContent =
+      'Informe uma legenda.';
+
+    return;
+
+  }
+
+  if (!autorizaImagem) {
+
+    mensagem.textContent =
+      'A autorização de imagem é obrigatória.';
+
+    return;
+
+  }
+
+  if (!window.confirm(
+
+    'Confirma a publicação pública desta foto?'
+
+  )) return;
+
+  const dados = {
+
+    id: formulario.dataset.idRegistro,
+
+    imagem: formulario.dataset.imagem,
+
+    mime: 'image/jpeg',
+
+    legenda: legenda,
+
+    doador: autorizaNome ? doador : '',
+
+    autorizacaoImagem: autorizaImagem,
+
+    autorizacaoNome: autorizaNome
+
+  };
+
+  const campos = Array.from(
+    formulario.querySelectorAll(
+      'input, textarea, button'
+    )
+  );
+
+  campos.forEach(campo => {
+
+    campo.disabled = true;
+
+  });
+
+  mensagem.style.color = '#215B38';
+
+  mensagem.textContent =
+    'Enviando e publicando foto...';
+
+  try {
+
+    const resultado = await chamarAPI(
+
+      'publicarFoto',
+
+      dados
+
+    );
+
+    if (!resultado.sucesso) {
+
+      throw new Error('Falha na publicação.');
+
+    }
+
+    formulario.reset();
+
+    delete formulario.dataset.imagem;
+
+    delete formulario.dataset.idRegistro;
+
+    const previa =
+      formulario.querySelector('#previaFoto');
+
+    previa.style.display = 'none';
+
+    previa.removeAttribute('src');
+
+    formulario.querySelector(
+      '#informacaoFoto'
+    ).textContent = '';
+
+    mensagem.style.color = '#215B38';
+
+    mensagem.textContent =
+      resultado.mensagem ||
+      'Foto publicada com sucesso!';
+
+  } catch (erro) {
+
+    mensagem.style.color = '#A51F24';
+
+    mensagem.textContent =
+
+      'Não foi possível confirmar a publicação. ' +
+
+      'Tente novamente sem alterar os dados.';
+
+  } finally {
+
+    campos.forEach(campo => {
+
+      campo.disabled = false;
+
+    });
+
+    botao.disabled =
+      !formulario.dataset.imagem;
+
+  }
+
+}
+
+  
+// GERENCIAMENTO DE PUBLICAÇÕES
+
+async function exibirGerenciamentoFotos() {
+
+  if (
+    !usuarioAtual ||
+    usuarioAtual.perfil !== 'Administrador'
+  ) return;
+
+  const conteudo =
+    document.getElementById('conteudoModulo');
+
+  conteudo.innerHTML = `
+
+    <p style="color:#215B38;font-size:14px;">
+      Consulte e gerencie as fotos publicadas
+      na campanha.
+    </p>
+
+    <div id="resumoFotos"
+         style="display:grid;
+                grid-template-columns:repeat(3,1fr);
+                gap:8px;
+                margin:15px 0;">
+    </div>
+
+    <label>
+
+      Filtrar por situação
+
+      <select id="filtroFotos">
+
+        <option value="">Todas as publicações</option>
+
+        <option value="Publicado">Publicadas</option>
+
+        <option value="Removido">Removidas</option>
+
+      </select>
+
+    </label>
+
+    <p id="totalFotos"
+       style="font-weight:bold;margin:15px 0;">
+    </p>
+
+    <div id="listaFotos">
+      Consultando publicações...
+    </div>
+
+    <button
+      class="botao"
+      style="
+        background:#215B38;
+        color:white;
+        border:none;
+        padding:14px;
+        border-radius:8px;
+        font-weight:bold;"
+      onclick="exibirGerenciamentoFotos()">
+
+      Atualizar publicações
+
+    </button>
+
+  `;
+
+  const lista =
+    document.getElementById('listaFotos');
+
+  const resumo =
+    document.getElementById('resumoFotos');
+
+  const filtro =
+    document.getElementById('filtroFotos');
+
+  const total =
+    document.getElementById('totalFotos');
+
+  try {
+
+    const resultado = await chamarAPI(
+      'consultarFotosAdmin'
+    );
+
+    if (!resultado.sucesso) {
+
+      throw new Error('Falha na consulta.');
+
+    }
+
+    const indicadores = [
+
+      ['Total', resultado.quantidade, '#215B38'],
+
+      ['Publicadas', resultado.publicadas, '#215B38'],
+
+      ['Removidas', resultado.removidas, '#A51F24']
+
+    ];
+
+    for (const indicador of indicadores) {
+
+      const cartao = document.createElement('div');
+
+      cartao.style.cssText = `
+        background:#FFF5DF;
+        border:1px solid #E8BD63;
+        border-radius:8px;
+        padding:12px 5px;
+        text-align:center;
+      `;
+
+      const titulo = document.createElement('div');
+
+      titulo.textContent = indicador[0];
+
+      titulo.style.fontSize = '12px';
+
+      const numero = document.createElement('strong');
+
+      numero.textContent = indicador[1];
+
+      numero.style.cssText = `
+        font-size:24px;
+        color:${indicador[2]};
+      `;
+
+      cartao.appendChild(titulo);
+
+      cartao.appendChild(numero);
+
+      resumo.appendChild(cartao);
+
+    }
+
+    const renderizar = () => {
+
+      const registros = resultado.registros.filter(r =>
+
+        !filtro.value ||
+        r.status === filtro.value
+
+      );
+
+      total.textContent =
+        registros.length + ' publicação(ões) encontrada(s)';
+
+      renderizarFotosAdmin_(lista, registros);
+
+    };
+
+    filtro.addEventListener('change', renderizar);
+
+    renderizar();
+
+  } catch (erro) {
+
+    lista.style.color = '#A51F24';
+
+    lista.textContent =
+      'Não foi possível consultar as publicações.';
+
+  }
+
+}
+
+  
+// EXIBIR CARTÕES DAS PUBLICAÇÕES
+
+function renderizarFotosAdmin_(lista, registros) {
+
+  lista.innerHTML = '';
+
+  if (registros.length === 0) {
+
+    lista.textContent =
+      'Nenhuma publicação encontrada.';
+
+    return;
+
+  }
+
+  for (const registro of registros) {
+
+    const publicado =
+      registro.status === 'Publicado';
+
+    const cor = publicado
+      ? '#215B38'
+      : '#A51F24';
+
+    const cartao = document.createElement('div');
+
+    cartao.style.cssText = `
+      background:#FFF5DF;
+      border:1px solid #E8BD63;
+      border-left:5px solid ${cor};
+      border-radius:10px;
+      padding:15px;
+      margin-bottom:12px;
+      text-align:left;
+      color:#333;
+    `;
+
+    const titulo = document.createElement('strong');
+
+    titulo.textContent =
+      '📷 ' + registro.status;
+
+    titulo.style.color = cor;
+
+    cartao.appendChild(titulo);
+
+    const informacoes = [
+
+      'Legenda: ' + registro.legenda,
+
+      'Doador: ' +
+        (registro.doador || 'Não divulgado'),
+
+      'Responsável: ' + registro.responsavel,
+
+      'Data: ' + new Date(registro.data)
+        .toLocaleString('pt-BR', {
+          timeZone: 'America/Sao_Paulo'
+        }),
+
+      'Autorização de imagem: ' +
+        registro.autorizacaoImagem,
+
+      'Autorização de nome: ' +
+        registro.autorizacaoNome
+
+    ];
+
+    for (const informacao of informacoes) {
+
+      const texto = document.createElement('p');
+
+      texto.textContent = informacao;
+
+      texto.style.cssText = `
+        font-size:13px;
+        margin:8px 0;
+        overflow-wrap:anywhere;
+      `;
+
+      cartao.appendChild(texto);
+
+    }
+
+    if (publicado) {
+
+      if (
+        registro.url &&
+        registro.url.startsWith(
+          'https://drive.google.com/file/d/'
+        )
+      ) {
+
+        const link = document.createElement('a');
+
+        link.href = registro.url;
+
+        link.target = '_blank';
+
+        link.rel = 'noopener noreferrer';
+
+        link.textContent = '📷 Visualizar foto';
+
+        link.style.cssText = `
+          display:block;
+          background:#215B38;
+          color:white;
+          text-align:center;
+          text-decoration:none;
+          padding:12px;
+          border-radius:8px;
+          margin:12px 0;
+          font-weight:bold;
+        `;
+
+        cartao.appendChild(link);
+
+      }
+
+      const botao = document.createElement('button');
+
+      botao.textContent = 'Remover publicação';
+
+      botao.style.cssText = `
+        width:100%;
+        background:#A51F24;
+        color:white;
+        border:none;
+        padding:12px;
+        border-radius:8px;
+        font-weight:bold;
+        cursor:pointer;
+      `;
+
+      botao.onclick = () =>
+
+        solicitarRemocaoFoto_(
+          registro.id,
+          botao
+        );
+
+      cartao.appendChild(botao);
+
+    } else {
+
+      const aviso = document.createElement('p');
+
+      aviso.textContent =
+        'Publicação removida. Histórico preservado.';
+
+      aviso.style.color = '#A51F24';
+
+      cartao.appendChild(aviso);
+
+    }
+
+    lista.appendChild(cartao);
+
+  }
+
+}
+
+  
+// SOLICITAR REMOÇÃO DE PUBLICAÇÃO
+
+async function solicitarRemocaoFoto_(id, botao) {
+
+  if (
+    !usuarioAtual ||
+    usuarioAtual.perfil !== 'Administrador'
+  ) return;
+
+  if (botao.disabled) return;
+
+  const resposta = window.prompt(
+
+    'Informe o motivo da remoção desta publicação:'
+
+  );
+
+  if (resposta === null) return;
+
+  const motivo = resposta.trim();
+
+  if (!motivo || motivo.length > 300) {
+
+    alert('Informe um motivo válido de até 300 caracteres.');
+
+    return;
+
+  }
+
+  if (!window.confirm(
+
+    'Confirma a remoção desta publicação e a ' +
+    'revogação do acesso público à foto?'
+
+  )) return;
+
+  botao.disabled = true;
+
+  botao.textContent = 'Removendo...';
+
+  try {
+
+    const resultado = await chamarAPI(
+
+      'removerFoto',
+
+      {
+
+        id: id,
+
+        motivo: motivo
+
+      }
+
+    );
+
+    if (!resultado.sucesso) {
+
+      throw new Error('Falha na remoção.');
+
+    }
+
+    alert('Publicação removida com sucesso!');
+
+    exibirGerenciamentoFotos();
+
+  } catch (erro) {
+
+    alert(
+      'Não foi possível confirmar a remoção. ' +
+      'Atualize a consulta e verifique a situação.'
+    );
+
+  } finally {
+
+    botao.disabled = false;
+
+    botao.textContent = 'Remover publicação';
+
+  }
+
+}
 
 
 // INICIALIZAÇÃO DO LOGIN GOOGLE OAUTH
